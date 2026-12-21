@@ -1,16 +1,75 @@
 {
   "cleanUrls": true,
   "functions": {
-    "api/ai.js": { "maxDuration": 300 }
+    "api/ai.js": {
+      "maxDuration": 300
+    },
+    "api/deckchat.js": {
+      "includeFiles": "vault/**",
+      "maxDuration": 30
+    },
+    "api/data.js": {
+      "includeFiles": "vault/**",
+      "maxDuration": 60
+    },
+    "api/deck.js": {
+      "includeFiles": "vault/**"
+    },
+    "api/track.js": {
+      "includeFiles": "vault/**"
+    },
+    "api/autopilot.js": {
+      "maxDuration": 60
+    }
   },
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        }
       ]
+    },
+    {
+      "source": "/d/:id",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/d/:id",
+      "destination": "/deck"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/vault/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/autopilot/:path*",
+      "destination": "/",
+      "permanent": false
     }
   ]
 }

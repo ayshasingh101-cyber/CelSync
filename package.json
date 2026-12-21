@@ -1,0 +1,8 @@
+{
+  "name": "celsync",
+  "private": true,
+  "description": "CelSync by Celetel: sales outreach CRM with Autopilot",
+  "dependencies": {
+    "@vercel/blob": "3.0.0"
+  }
+}

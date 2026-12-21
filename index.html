@@ -545,6 +545,17 @@ button.stp:hover{border-color:var(--line-2)}
   .kpi b{font-size:22px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
+/* autopilot */
+.apflow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.apflow>div{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:16px;background:var(--sunken);border:1px solid var(--edge)}
+.apflow b{font-weight:600;font-size:13.5px}.apflow span:not(.mini){font-size:12px;color:var(--muted);line-height:1.4}
+.slbars{display:flex;align-items:flex-end;gap:6px;height:80px;padding-top:6px}
+.slbars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0}
+.slbars i{width:100%;max-width:28px;border-radius:6px 6px 3px 3px;background:var(--accent)}.slbars span{font-size:10.5px;color:var(--muted)}
+.chatlog{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:16px;background:var(--sunken);border:1px solid var(--edge);margin-bottom:10px}
+.chatlog .them,.chatlog .us{max-width:88%;padding:8px 11px;border-radius:12px;font-size:13px;line-height:1.45;white-space:pre-wrap}
+.chatlog .them{align-self:flex-start;background:var(--surface-2);border:1px solid var(--line)}.chatlog .us{align-self:flex-end;background:var(--accent-soft);color:var(--accent-text)}
+button.srow2{width:100%;text-align:left;border-radius:12px;cursor:pointer}button.srow2:hover{background:var(--hover)}
 </style>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -1463,7 +1474,7 @@ function docHTML(a){const d=a.research.data,co=esc(d.company||short(a));
  const tbl=(heads,base,rows,keys,boldFirst)=>`<table><thead><tr>${heads.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${(rows||[]).map((r,i)=>`<tr>${keys.map((k,j)=>`<td${boldFirst&&j===0?' class="b"':''}>${T(`${base}.${i}.${k}`)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
  const h1=t=>`<h1>${t}</h1>`;
  return `<div class="rdoc"><div class="rhead"><img src="${LOGO_SRC}" alt="Celetel"><span>${co} × Celetel · Communication Plan</span></div>
- <section class="rcover"><div class="logos"><img src="${LOGO_SRC}" alt="Celetel"><span class="plus">+</span><span class="mono" style="background:${esc(a.deckData&&a.deckData.data.brandColor||'#1E88D6')}">${esc((d.company||a.name).slice(0,2).toUpperCase())}</span></div>
+ <section class="rcover"><div class="logos"><img src="${LOGO_SRC}" alt="Celetel"><span class="plus">+</span><span class="mono" style="background:${esc(a.deckData&&a.deckData.data&&a.deckData.data.brandColor||'#1E88D6')}">${esc((d.company||a.name).slice(0,2).toUpperCase())}</span></div>
   <p class="prep">PREPARED FOR ${esc((d.legal||d.company||a.name).toUpperCase())}${d.legal&&d.company&&norm(d.legal)!==norm(d.company)?` (${esc(d.company.toUpperCase())})`:''}</p>
   <h1 class="ct">${co} × Celetel</h1><h2 class="cs">Communication Plan for Discussion</h2><hr>
   ${T('intro','p','lead')}
@@ -1615,7 +1626,7 @@ V.decks=()=>{
  const L=accsWith('deckData');
  return head('Pitch<br>Decks',[kpi('file',L.length,'Decks made'),kpi('spark',thisMonthN('deckData'),'Made this month'),kpi('send',L.filter(x=>x.deckSent).length,'Decks emailed')])+
  `<div class="row">${card('Make a pitch deck',`<p class="sub" style="margin:-4px 0 14px">Type a name. CelSync builds a 13-slide deck in your Fifth Avenue design, with phone demos made for this company. If the company has research, the deck uses it.</p>${startForm('deck')}`,{flex:'1 1 100%'})}</div>
- <div class="dgrid">${L.map(x=>`<div class="dcard"><button class="dthumb" data-act="openDeck" data-id="${x.id}" aria-label="Open ${esc(x.name)} deck"><div class="sfr">${deckSlides(x)[0]}</div></button><div class="t"><b>${esc(x.name)}</b><span>${x.deckData.data.demos?x.deckData.data.demos.length+9:13} slides · ${ago(x.deckData.at.slice(0,10))}${x.deckSent?' · emailed':''}</span></div><div class="acts"><button class="btn sm" data-act="openDeck" data-id="${x.id}">Open</button><button class="btn sm" data-act="deckPdfDl" data-id="${x.id}">${ic('download')}PDF</button><button class="btn sm pri" data-act="aiEmail" data-id="${x.id}">${ic('send')}Email</button></div></div>`).join('')||`<div class="card" style="flex:1"><p class="empty">No decks yet.</p></div>`}</div>`};
+ <div class="dgrid">${L.map(x=>`<div class="dcard"><button class="dthumb" data-act="openDeck" data-id="${x.id}" aria-label="Open ${esc(x.name)} deck"><div class="sfr">${deckSlides(x)[0]}</div></button><div class="t"><b>${esc(x.name)}</b><span>${x.deckData.data&&x.deckData.data.demos?x.deckData.data.demos.length+9:13} slides · ${ago(x.deckData.at.slice(0,10))}${x.deckSent?' · emailed':''}</span></div><div class="acts"><button class="btn sm" data-act="openDeck" data-id="${x.id}">Open</button><button class="btn sm" data-act="deckPdfDl" data-id="${x.id}">${ic('download')}PDF</button><button class="btn sm pri" data-act="aiEmail" data-id="${x.id}">${ic('send')}Email</button></div></div>`).join('')||`<div class="card" style="flex:1"><p class="empty">No decks yet.</p></div>`}</div>`};
 function deckView(a){const sl=deckSlides(a);return `<div class="vbar"><button class="btn" data-act="deckBack">${ic('left')}All decks</button><h2>${esc(short(a))} <span class="sub">· ${sl.length} slides · ${ago(a.deckData.at.slice(0,10))}</span></h2><span class="sp"></span>
  <button class="btn pri" data-act="present">${ic('arrow')}Present</button><button class="btn ${UI.deckEdit?'pri':''}" data-act="deckEdit">${ic(UI.deckEdit?'check':'edit')}${UI.deckEdit?'Save edits':'Edit text'}</button><button class="btn" data-act="deckPdfDl" data-id="${a.id}">${ic('download')}PDF</button><button class="btn" data-act="deckPptx">${ic('download')}PowerPoint</button><button class="btn" data-act="aiEmail" data-id="${a.id}">${ic('send')}Email with deck</button><button class="ibtn" data-act="deckMore" data-id="${a.id}" aria-label="More">${ic('more')}</button></div>
  <div data-jobs>${jobsHTML()}</div>${UI.deckEdit?'<div class="note" style="margin-bottom:12px">Click any text on a slide to change it. Press <b>Save edits</b> when you’re done.</div>':''}
@@ -1755,7 +1766,7 @@ Object.assign(A,{
  openThread:b=>openThread(b.dataset.k),
  threadBack:()=>{UI.thread='';IN.th=null;paintInbox()},
  aiReply:async b=>{const th=IN.th;if(!th||!th.msgs)return;const a=acc(b.dataset.id),btn=b;btn.disabled=true;btn.innerHTML=ic('spark')+'Writing…';
-  try{const r=await aiCall('reply',{company:a?a.name:nameOf(th.msgs[th.msgs.length-1].from),research:a&&a.research?a.research.data.summary:(a?{brief:a.brief,why:a.why}:null),thread:th.msgs.map(m=>`From: ${m.from}\n${splitQuote(m.body)[0]}`).join('\n\n---\n\n'),notes:document.getElementById('rB').value.trim()});document.getElementById('rB').value=r.data.body||'';toast('Reply drafted. Check it before sending.','spark')}
+  try{const r=await aiCall('reply',{company:a?a.name:nameOf(th.msgs[th.msgs.length-1].from),research:a&&a.research?(a.research.data||{}).summary:(a?{brief:a.brief,why:a.why}:null),thread:th.msgs.map(m=>`From: ${m.from}\n${splitQuote(m.body)[0]}`).join('\n\n---\n\n'),notes:document.getElementById('rB').value.trim()});document.getElementById('rB').value=r.data.body||'';toast('Reply drafted. Check it before sending.','spark')}
   catch(e){toast(e.message,'x')}finally{btn.disabled=false;btn.innerHTML=ic('spark')+'Write with AI'}},
  sendReply:async b=>{const th=IN.th,body=document.getElementById('rB').value.trim();if(!body){toast('Write your reply first','x');return}const last=th.msgs[th.msgs.length-1],subj=/^re:/i.test(th.msgs[0].subject)?th.msgs[0].subject:'Re: '+th.msgs[0].subject;b.disabled=true;b.innerHTML=ic('send')+'Sending…';
   try{const res=await gmailSend({to:b.dataset.to,subject:subj,body,threadId:th.id,inReplyTo:last.mid,refs:[last.refs,last.mid].filter(Boolean).join(' ')});const accId=b.dataset.id||matchCompany(b.dataset.to);recordSent(res,accId,b.dataset.to,subj);const a=accId&&acc(accId);if(a){a.lastMail=day(0);if(a.stage==='replied'){}log('Replied from CelSync inbox',a.id,'send')}toast('Reply sent','send');IN.loaded='';await openThread(th.id);loadInbox(true)}
@@ -1884,6 +1895,129 @@ const _gs2=gmailSync;gmailSync=async function(){const first=!S.gmail.lastSync;aw
 const _vp=V.prospects;V.prospects=Object.assign(()=>{const h=_vp();return S.accounts.length?h:h.replace(/<p class="empty">No companies match\.[\s\S]*?<\/p>/,`<p class="empty" style="text-align:center;padding:30px 10px">No companies yet.<br><span style="display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px">${S.gmail.connected?`<button class="btn pri" data-act="gmailImport">${ic('mail')}Add companies from Gmail</button>`:`<button class="btn pri" data-act="goto" data-to="workspace" data-tab="gmail">${ic('mail')}Connect Gmail</button>`}<button class="btn" data-act="goto" data-to="research">${ic('search')}Research a company</button><button class="btn" data-act="newProspect">${ic('plus')}New prospect</button></span></p>`)},{after:_vp.after});
 const _gp=gmailPanel;gmailPanel=function(){let h=_gp();if(S.gmail.connected){const n=gmailGroups().length;h=h.replace('<button class="btn" data-act="unmatched">Link emails to companies</button>',`<button class="btn" data-act="gmailImport">Add companies from Gmail${n?` (${n})`:''}</button>`)}return h};
 
+
+/* ================= Autopilot (daily research + outreach, runs in the cloud) ================= */
+NAV.splice(1,0,['autopilot','Autopilot']);
+const AP={data:null,config:null,eng:{},loading:false,err:'',at:0,busy:{},seenStage:{}};
+const AP_TIMES='weekdays at 8:36 am and 1:34 pm';
+const apOn=()=>!!(S.ai&&S.ai.code);
+async function apFetch(url,opt={}){let r;try{r=await fetch(url,Object.assign({},opt,{headers:Object.assign({'Content-Type':'application/json','x-celsync-code':S.ai.code||''},opt.headers||{})}))}catch(e){throw new Error('Can\u2019t reach CelSync\u2019s server. Check your connection.')}
+ let j=null;try{j=await r.json()}catch(e){}if(!r.ok){const e=new Error((j&&j.error)||(r.status===404?'Autopilot only runs on celsync.vercel.app.':'Error '+r.status));e.auth=j&&j.auth;throw e}return j}
+const apStage=s=>({bounced:'lost',stopped:'lost'}[s]||s);
+const STORDER=['researched','contacted','replied','meeting','proposal','won'];
+function apMerge(){const st=AP.data;if(!st)return;let added=0;
+ (st.companies||[]).forEach(c=>{let a=acc(c.id)||S.accounts.find(x=>(c.domain&&x.domain===c.domain)||norm(x.name)===norm(c.name));
+  const stage=apStage(c.stage);
+  if(!a){a={id:c.id,name:c.name,industry:c.industry||'Other',city:c.city||'India',source:'Autopilot',deal:c.deal||'',value:0,stage,step:c.step||0,closes:day(45),owner:'AS',fit:c.fit||60,products:c.products||[],contact:{first:(c.contact.name||'').split(' ')[0],name:c.contact.name||'',role:c.contact.role||'Contact',email:c.contact.email||''},deck:'',deckUrl:'',lastMail:c.lastMail||null,lastTouch:c.lastMail||c.addedAt||day(0),brief:c.brief||'',why:c.why||'',idea:c.idea||'',star:false,notes:[],addedAt:c.addedAt||day(0),firstMail:c.firstMail||null,domain:c.domain||'',website:c.website||''};S.accounts.unshift(a);added++}
+  a.auto=true;a.apId=c.id;
+  if(c.stage==='bounced'||c.stage==='stopped'){if(a.stage!=='won'){a.stage='lost';a.lostReason=c.stage==='bounced'?'Email bounced':'Autopilot stopped'}}
+  else if(a.stage!=='lost'&&a.stage!=='won'&&STORDER.indexOf(stage)>STORDER.indexOf(a.stage))a.stage=stage;
+  if(c.stage==='lost'&&a.stage!=='won'){a.stage='lost';a.lostReason=a.lostReason||c.lostReason||'No reply'}
+  a.step=Math.max(a.step||0,c.step||0);
+  ['lastMail','firstMail'].forEach(k=>{if(c[k]&&(!a[k]||(k==='lastMail'?c[k]>a[k]:c[k]<a[k])))a[k]=c[k]});
+  if(c.lastMail&&(!a.lastTouch||c.lastMail>a.lastTouch))a.lastTouch=c.lastMail;
+  if(c.contact&&c.contact.email&&!a.contact.email)Object.assign(a.contact,{email:c.contact.email,name:a.contact.name||c.contact.name||'',first:a.contact.first||(c.contact.name||'').split(' ')[0],role:a.contact.role&&a.contact.role!=='Contact not added yet'?a.contact.role:(c.contact.role||'Contact')});
+  ['brief','why','idea','deal','website','domain'].forEach(k=>{if(c[k]&&!a[k])a[k]=c[k]});
+  if(c.fit&&a.fit===60)a.fit=c.fit;if(c.products&&c.products.length&&!(a.products||[]).length)a.products=c.products;
+  if(c.deckId){a.apDeck=c.deckId;a.deckUrl=c.deckUrl;a.deck=a.deck||'Pitch deck';if(!a.deckData||a.deckData.remote)a.deckData={at:c.deckAt,remote:c.deckId,data:(a.deckData&&a.deckData.remote===c.deckId)?a.deckData.data:null}}
+  if(c.researchAt&&(!a.research||a.research.remote)){a.research={at:c.researchAt,remote:c.id,data:a.research&&a.research.remote?a.research.data:null}}
+  AP.seenStage[a.id]=AP.seenStage[a.id]||a.stage;
+ });
+ const have=new Set(S.mailLog.map(e=>e.gid||e.id));(st.mail||[]).forEach(m=>{if(!have.has(m.gid)&&!have.has(m.id))S.mailLog.push(Object.assign({},m))});
+ const ha=new Set(S.activity.map(x=>x.id));(st.activity||[]).forEach(x=>{if(!ha.has(x.id))S.activity.push(Object.assign({},x))});S.activity.sort((x,y)=>(y.at||y.date||'').localeCompare(x.at||x.date||''));
+ S.apTasksDone=S.apTasksDone||{};const ht=new Set(S.tasks.map(t=>t.id));(st.tasks||[]).forEach(t=>{if(!ht.has(t.id)&&!S.apTasksDone[t.id])S.tasks.unshift(Object.assign({},t))});
+ return added}
+async function apLoad(manual){if(!apOn()||AP.loading)return;AP.loading=true;if(manual)paintAp();
+ try{const j=await apFetch('/api/data');AP.data=j.state;AP.config=j.config;AP.eng=j.engagement||{};AP.err='';AP.at=Date.now();const n=apMerge();apNotify();if(manual)toast(n?`${n} new compan${n===1?'y':'ies'} from Autopilot`:'Autopilot is up to date','check')}
+ catch(e){AP.err=e.message;if(manual)toast(e.message,'x')}finally{AP.loading=false}
+ const f=document.activeElement;if(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)&&f.value)save();else render(true)}
+function apNotify(){const ch=apChats();const last=S.apSeenChat||'';const fresh=ch.filter(c=>c.at>last);if(fresh.length&&last)toast(`New deck message from ${fresh[0].company}`,'reply');if(!last)S.apSeenChat=ch[0]?ch[0].at:new Date().toISOString()}
+setInterval(()=>{if(apOn()&&!document.hidden)apLoad()},180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&apOn()&&Date.now()-AP.at>60000)apLoad()});
+setTimeout(()=>{if(apOn())apLoad()},400);
+async function apPost(body,msg){try{const j=await apFetch('/api/autopilot',{method:'POST',body:JSON.stringify(body)});AP.config=j.config;if(msg)toast(msg,'check');render(true);return true}catch(e){toast(e.message,'x');return false}}
+
+/* remote research and decks: loaded when needed, kept out of browser storage */
+async function apEnsure(a,kind){const k=kind==='deck'?'deckData':'research',o=a[k];if(!o||!o.remote||o.data||AP.busy[k+a.id])return;AP.busy[k+a.id]=1;
+ try{const j=await apFetch(`/api/data?doc=${kind}&id=${encodeURIComponent(o.remote)}`);o.data=j.data;render(true)}catch(e){toast(e.message,'x')}finally{delete AP.busy[k+a.id]}}
+const _ds2=deckSlides;deckSlides=function(a){if(a.deckData&&a.deckData.data)return _ds2(a);if(a.deckData)apEnsure(a,'deck');return ['<div class="dk"><div class="pad" style="display:grid;place-items:center;color:#5B6672;font-size:30px">Loading deck…</div></div>']};
+const _dh=docHTML;docHTML=function(a){if(a.research&&a.research.data)return _dh(a);if(a.research)apEnsure(a,'research');return '<p class="empty" style="padding:60px">Loading the research document…</p>'};
+const _dv=deckView;deckView=function(a){let h=_dv(a);if(a.deckData&&a.deckData.remote){h=h.replace(/<button class="btn[^"]*" data-act="deckEdit">[\s\S]*?<\/button>/,'').replace('<button class="btn" data-act="deckPptx">',`<button class="btn" data-act="apCopyLink" data-id="${a.id}">${ic('copy')}Copy link</button><a class="btn" href="${esc(a.deckUrl)}?me=1" target="_blank" rel="noopener">Open link ↗</a><button class="btn" data-act="deckPptx">`)+apEngCard(a)}return h};
+/* keep downloaded documents out of browser storage; tell Autopilot about stage changes made here */
+save=function(){try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>(k==='research'||k==='deckData')&&v&&v.remote?{at:v.at,remote:v.remote,data:null}:v))}catch(e){if(!save.warned){save.warned=1;toast('Browser storage is full. Download a backup in Settings → Data.','x')}}
+ if(apOn())S.accounts.forEach(a=>{if(!a.auto)return;const was=AP.seenStage[a.id];if(was&&was!==a.stage){AP.seenStage[a.id]=a.stage;clearTimeout(AP['ov'+a.id]);AP['ov'+a.id]=setTimeout(()=>apFetch('/api/autopilot',{method:'POST',body:JSON.stringify({op:'override',id:a.apId||a.id,stage:a.stage})}).catch(()=>{}),800)}})};
+
+/* deck activity */
+const apEng=a=>a&&a.apDeck?AP.eng[a.apDeck]:null;
+function apChats(){const out=[];S.accounts.forEach(a=>{const e=apEng(a);if(e)(e.chats||[]).forEach(c=>out.push({acc:a.id,company:a.name,at:c.at,contact:c.contact,messages:c.messages}))});return out.sort((x,y)=>(y.at||'').localeCompare(x.at||''))}
+const agoT=iso=>{if(!iso)return '';const s=(Date.now()-new Date(iso))/1000;return s<90?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago'};
+const mins=s=>s<60?`${s}s`:`${Math.round(s/60)} min`;
+function apEngLine(a){const e=apEng(a);if(!a.apDeck)return '';if(!e||!e.sessions)return 'Not opened yet';return `Opened ${e.sessions} time${e.sessions===1?'':'s'} · reached slide ${e.maxSlide} of ${e.total} · ${mins(e.seconds)} · ${agoT(e.last)}${e.places.length?' · '+esc(e.places[0]):''}`}
+function apEngCard(a){const e=apEng(a);if(!a.apDeck)return '';const tot=e?e.total:0;
+ return `<section class="card" style="margin-top:18px"><div class="ch"><h3>Who opened this deck</h3><span class="sp"></span><button class="btn sm" data-act="apRefresh">${ic('reply')}Refresh</button></div>
+ ${e&&e.sessions?`<p style="margin:0 0 12px">${apEngLine(a)}</p><div class="slbars">${Array.from({length:tot},(_,i)=>{const s=e.slides[i+1]||0,mx=Math.max(1,...Object.values(e.slides));return `<div title="Slide ${i+1}: ${mins(s)}"><i style="height:${Math.max(4,Math.round(s/mx*56))}px;opacity:${i<e.maxSlide?1:.25}"></i><span>${i+1}</span></div>`}).join('')}</div><p class="sub" style="font-size:12px;margin:8px 0 0">Bars show time spent on each slide. Faded slides were not reached.</p>`:'<p class="empty">Nobody has opened the link yet.</p>'}
+ ${e&&e.chats&&e.chats.length?`<h5 class="cap" style="margin:18px 0 8px">Messages from the deck</h5>${e.chats.map(c=>`<div class="chatlog">${c.contact?`<div class="sub" style="font-size:12px;margin-bottom:6px">Contact left: <b>${esc(c.contact)}</b></div>`:''}${c.messages.map(m=>`<div class="${m.from==='them'?'them':'us'}">${esc(m.text)}</div>`).join('')}<small class="sub">${agoT(c.at)}</small></div>`).join('')}`:''}</section>`}
+
+/* the Autopilot page */
+V.autopilot=()=>{
+ if(!apOn())return head('Autopilot',[kpi('spark','Off','Not connected yet')])+`<div class="row">${card('Connect Autopilot',`<p style="margin:0 0 14px">Autopilot finds new companies every weekday, researches them, makes the pitch deck, emails it from your Gmail, follows up and tracks replies. Enter your CelSync access code to see and control it here.</p><div class="form"><div class="field full"><label for="apCode">CelSync access code</label><input id="apCode" type="password" autocomplete="off" placeholder="CELSYNC-XXXX-XXXX"></div></div><div class="mf" style="justify-content:flex-start"><button class="btn pri" data-act="apConnect">Connect</button></div>`,{flex:'1 1 100%'})}</div>`;
+ const c=AP.config||{},st=AP.data||{companies:[],runs:[],mail:[]},t=day(0),wk=day(-6);
+ const sent=(st.mail||[]).filter(m=>m.date===t&&m.kind==='intro').length,fu=(st.mail||[]).filter(m=>m.date===t&&/^fu|last/.test(m.kind)).length;
+ const reps=(st.companies||[]).filter(x=>x.repliedAt&&x.repliedAt.slice(0,10)>=wk).length;
+ const opens=Object.values(AP.eng).filter(e=>e.last&&e.last.slice(0,10)>=wk).length;
+ const runs=st.runs||[],lr=runs[0];
+ const eng=S.accounts.filter(a=>a.apDeck).map(a=>({a,e:apEng(a)})).filter(x=>x.e&&x.e.sessions).sort((x,y)=>(y.e.last||'').localeCompare(x.e.last||''));
+ const chats=apChats();
+ return head('Autopilot',[kpi('spark',c.active===false?'Paused':'On',c.active===false?'Not sending':'Weekdays 8:36 am · 1:34 pm'),kpi('send',sent,'Intros sent today'),kpi('reply',reps,'Replies this week'),kpi('file',opens,'Decks opened this week')],`<button class="btn" data-act="apRefresh">${ic('reply')}${AP.loading?'Refreshing…':'Refresh'}</button>`)+
+ (AP.err?`<div class="banner" style="background:var(--warn-soft)">${ic('x')}<span>${esc(AP.err)}</span></div>`:'')+
+ `<div class="row">${card('How Autopilot works',`<div class="apflow">${[['search','Finds companies','Your list first, then Meta Ad Library (mornings) and Hunter (afternoons).'],['file','Researches','Writes the communication plan in your S-Pure format.'],['spark','Makes the deck','Your Fifth Avenue design, with a link that tracks views.'],['send','Emails from Gmail','Intro with the deck, then follow-ups on day 3, 7 and 14.'],['reply','Watches replies','Moves them to Replied and drafts an answer for you.']].map(([i,b,s])=>`<div><span class="mini">${ic(i)}</span><b>${b}</b><span>${s}</span></div>`).join('')}</div>
+  <div class="toggle" style="margin-top:16px"><div><b>Autopilot is ${c.active===false?'paused':'on'}</b><span>${c.active===false?'It will only check replies until you switch it back on.':'Next runs: '+AP_TIMES+' (India time).'}</span></div><button class="sw ${c.active===false?'':'on'}" data-act="apActive" role="switch" aria-checked="${c.active!==false}" aria-label="Autopilot on"></button></div>
+  <div class="form" style="margin-top:14px"><div class="field"><label for="apDaily">New companies per weekday</label><select id="apDaily">${[5,10,15,20,25,30].map(n=>`<option ${+c.daily===n?'selected':''}>${n}</option>`).join('')}</select></div>
+  <div class="field"><label>Where to find them</label><div style="display:flex;gap:6px;flex-wrap:wrap">${[['list','My list'],['meta','Meta Ad Library'],['hunter','Hunter']].map(([k,l])=>`<button class="chip ${c.sources&&c.sources[k]===false?'':'on'}" data-act="apSource" data-k="${k}">${l}</button>`).join('')}</div></div></div>
+  <div class="mf" style="justify-content:flex-start"><button class="btn pri" data-act="apSaveCfg">Save</button></div>`,{flex:'1.3 1 460px'})}
+ ${card('Add companies',`<p class="sub" style="margin:-4px 0 12px">One per line. Add a website after a comma if the name is common. They go first in the next run.</p><div class="field"><textarea id="apAdd" placeholder="Luminous Power, luminousindia.com&#10;Chunmun&#10;1 Oak Cafe" style="min-height:110px"></textarea></div>
+  <div class="mf" style="justify-content:flex-start;align-items:center"><label class="sub" style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-right:auto"><input id="apOnly" type="checkbox" style="width:auto"> Research and deck only, don't email</label><button class="btn pri" data-act="apQueue">${ic('plus')}Add</button></div>
+  ${(c.queue||[]).length?`<h5 class="cap" style="margin:16px 0 6px">Waiting for the next run</h5><div class="list">${c.queue.map(q=>`<div class="li"><div class="t"><b>${esc(q.name)}</b><span>${esc(q.website||'')}${q.mode==='research'?' · research and deck only':''}</span></div><button class="ibtn sm" data-act="apUnqueue" data-k="${q.id}" aria-label="Remove ${esc(q.name)}">${ic('x')}</button></div>`).join('')}</div>`:''}`,{flex:'1 1 360px'})}</div>
+ <div class="row">${card('Deck activity',eng.length?`<div class="list">${eng.slice(0,12).map(({a,e})=>`<button class="li srow2" data-act="open" data-id="${a.id}">${av(a.name,34)}<div class="t"><b>${esc(a.name)}</b><span>${apEngLine(a)}</span></div><span class="tag">${e.maxSlide}/${e.total}</span></button>`).join('')}</div>`:'<p class="empty">When someone opens a deck link, you\u2019ll see how far they got here.</p>',{flex:'1 1 420px'})}
+ ${card('Messages from decks',chats.length?chats.slice(0,8).map(x=>`<button class="chatlog" data-act="open" data-id="${x.acc}" style="width:100%;text-align:left"><b style="display:block;margin-bottom:6px">${esc(x.company)}${x.contact?` · ${esc(x.contact)}`:''}</b>${x.messages.filter(m=>m.from==='them').slice(-2).map(m=>`<div class="them">${esc(m.text)}</div>`).join('')}<small class="sub">${agoT(x.at)}</small></button>`).join(''):'<p class="empty">Questions and feedback typed into a deck\u2019s chat box appear here.</p>',{flex:'1 1 360px'})}</div>
+ <div class="row">${card('Run log',runs.length?`<div class="list">${runs.slice(0,10).map(r=>`<div class="li"><span class="mini">${ic(r.endedAt?'check':'clock')}</span><div class="t"><b>${fmtD(r.date)} · ${r.slot==='morning'?'Morning':'Afternoon'} run${r.endedAt?'':' (running)'}</b><span>${r.found} found · ${r.researched} researched · ${r.decks} decks · ${r.sent} intros · ${r.followups} follow-ups · ${r.replies} replies${r.bounces?` · ${r.bounces} bounced`:''}${r.notes?'<br>'+esc(r.notes):''}${(r.errors||[]).length?'<br><span style="color:var(--warn)">'+esc(r.errors.join(' · '))+'</span>':''}</span></div></div>`).join('')}</div>`:`<p class="empty">No runs yet. The first one starts ${AP_TIMES}.</p>`,{flex:'1.3 1 460px'})}
+ ${card('Targeting and safety',`<div class="form"><div class="field full"><label for="apInd">Industries for Hunter (comma separated)</label><input id="apInd" value="${esc((c.icp&&c.icp.industries||[]).join(', '))}"></div><div class="field"><label for="apCity">Cities or regions</label><input id="apCity" value="${esc((c.icp&&c.icp.cities||[]).join(', '))}"></div><div class="field"><label for="apRoles">Who to email</label><input id="apRoles" value="${esc((c.icp&&c.icp.roles||[]).join(', '))}"></div>
+  <div class="field"><label for="apF1">First follow-up after (working days)</label><input id="apF1" type="number" min="1" value="${c.followups?c.followups.fu1:3}"></div><div class="field"><label for="apF2">Second follow-up after</label><input id="apF2" type="number" min="2" value="${c.followups?c.followups.fu2:7}"></div><div class="field"><label for="apF3">Last follow-up after</label><input id="apF3" type="number" min="3" value="${c.followups?c.followups.last:14}"></div>
+  <div class="field"><label for="apStopIn">Never email (domain or address)</label><div style="display:flex;gap:6px"><input id="apStopIn" placeholder="competitor.com"><button class="btn sm" data-act="apStop">Add</button></div></div></div>
+  ${(c.stop||[]).length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${c.stop.map(v=>`<button class="chip" data-act="apUnstop" data-k="${esc(v)}">${esc(v)} ×</button>`).join('')}</div>`:''}
+  <div class="mf" style="justify-content:flex-start"><button class="btn pri" data-act="apSaveIcp">Save</button></div>`,{flex:'1 1 360px'})}</div>`};
+V.autopilot.after=()=>{};
+function paintAp(){if(current()==='autopilot')render(true)}
+Object.assign(A,{
+ apConnect:()=>{const v=document.getElementById('apCode').value.trim();if(!v){toast('Enter the access code','x');return}S.ai.code=v;save();apLoad(true)},
+ apRefresh:()=>apLoad(true),
+ apActive:()=>{const on=!(AP.config&&AP.config.active===false);apPost({op:'config',config:{active:!on}},on?'Autopilot paused':'Autopilot is on')},
+ apSource:b=>{AP.config.sources=AP.config.sources||{};const on=AP.config.sources[b.dataset.k]===false;AP.config.sources[b.dataset.k]=on;b.classList.toggle('on',on)},
+ apSaveCfg:()=>apPost({op:'config',config:{daily:+document.getElementById('apDaily').value,sources:AP.config.sources}},'Saved. The next run uses these settings.'),
+ apSaveIcp:()=>{const sp=id=>document.getElementById(id).value.split(',').map(s=>s.trim()).filter(Boolean);apPost({op:'config',config:{icp:{industries:sp('apInd'),cities:sp('apCity'),roles:sp('apRoles')},followups:{fu1:+document.getElementById('apF1').value,fu2:+document.getElementById('apF2').value,last:+document.getElementById('apF3').value}}},'Targeting saved')},
+ apQueue:()=>{const only=document.getElementById('apOnly').checked;const add=document.getElementById('apAdd').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [name,...w]=l.split(',');return{name:name.trim(),website:w.join(',').trim(),mode:only?'research':'full'}});if(!add.length){toast('Type at least one company','x');return}apPost({op:'queue',add},`${add.length} added. They\u2019ll be done in the next run.`)},
+ apUnqueue:b=>apPost({op:'unqueue',id:b.dataset.k},'Removed'),
+ apStop:()=>{const v=document.getElementById('apStopIn').value.trim();if(v)apPost({op:'stop',value:v},`Autopilot will never email ${v}`)},
+ apUnstop:b=>apPost({op:'unstop',value:b.dataset.k},'Removed from the list'),
+ apCopyLink:b=>{const a=acc(b.dataset.id);copy(a.deckUrl,'Deck link copied')},
+ apStopCo:b=>{const a=acc(b.dataset.id),v=a.domain||a.contact.email;if(!v){toast('This company has no domain or email to stop','x');return}apPost({op:'stop',value:v},`Autopilot won\u2019t email ${a.name} again`)}
+});
+/* research and deck buttons: without the AI key, hand the company to Autopilot instead */
+const _rr=runResearch;runResearch=async function(name,opt={}){if(S.ai&&S.ai.ok)return _rr(name,opt);if(!apOn()){toast('Enter your access code on the Autopilot page first','x');return}
+ const ok=await apPost({op:'queue',add:[{name,website:opt.website||'',notes:opt.notes||'',mode:'research'}]});if(ok)toast(`${name} added. Autopilot researches it and makes the deck in the next run (${AP_TIMES}).`,'clock')};
+const _rd=runDeck;runDeck=async function(idOrName,opt={}){if(S.ai&&S.ai.ok)return _rd(idOrName,opt);const a=acc(idOrName),name=a?a.name:String(idOrName||'');if(!name)return;if(!apOn()){toast('Enter your access code on the Autopilot page first','x');return}
+ const ok=await apPost({op:'queue',add:[{name,website:(a&&a.website)||opt.website||'',notes:opt.notes||'',mode:'research'}]});if(ok)toast(`${name} added. Autopilot makes the deck in the next run (${AP_TIMES}).`,'clock')};
+/* company drawer: deck link, views, chat, stop */
+const _od2=openDrawer;openDrawer=function(id){_od2(id);const a=acc(id),d=document.querySelector('.drawer');if(!a||!d||!a.auto)return;const e=apEng(a);const sec=document.createElement('div');sec.className='dsec';
+ sec.innerHTML=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h5 class="cap" style="margin:0;flex:1">Autopilot</h5>${a.deckUrl?`<button class="btn sm" data-act="apCopyLink" data-id="${a.id}">${ic('copy')}Copy deck link</button>`:''}<button class="btn sm" data-act="apStopCo" data-id="${a.id}">Stop emailing</button></div>
+ <p class="sub" style="margin:8px 0 0;font-size:12.5px">${a.apDeck?apEngLine(a):'Deck not made yet'}</p>${e&&e.chats&&e.chats.length?`<div class="chatlog" style="margin-top:10px">${e.chats[0].messages.slice(-4).map(m=>`<div class="${m.from==='them'?'them':'us'}">${esc(m.text)}</div>`).join('')}</div>`:''}`;
+ const first=d.querySelector('.dsec');if(first)first.before(sec);else d.appendChild(sec)};
+/* dashboard: one-line Autopilot status */
+const _vo=V.overview;V.overview=Object.assign(()=>{const h=_vo();if(!apOn()||!AP.data)return h;const st=AP.data,t=day(0),c=AP.config||{};
+ const sent=(st.mail||[]).filter(m=>m.date===t&&m.kind==='intro').length,fu=(st.mail||[]).filter(m=>m.date===t&&m.kind!=='intro').length,ch=apChats().length,op=Object.values(AP.eng).filter(e=>e.last&&e.last.slice(0,10)===t).length;
+ const b=`<button class="banner" data-act="goto" data-to="autopilot" style="width:100%;text-align:left;cursor:pointer">${ic('spark')}<span><b>Autopilot ${c.active===false?'paused':'on'}</b> · today ${sent} intro${sent===1?'':'s'} sent, ${fu} follow-up${fu===1?'':'s'}, ${op} deck${op===1?'':'s'} opened${ch?` · ${ch} message${ch===1?'':'s'} from decks`:''}</span></button>`;
+ const i=h.indexOf('<div class="row"');return i<0?h+b:h.slice(0,i)+b+h.slice(i)},{after:_vo.after});
+/* keep accounts' remote docs counted on the Research and Decks pages */
+const _dov=docView;docView=function(a){let h=_dov(a);if(a.research&&a.research.remote)h=h.replace(/<button class="btn[^"]*" data-act="docEdit">[\s\S]*?<\/button>/,'');return h};
 
 /* ================= render ================= */
 function current(){const v=location.hash.slice(1);return V[v]?v:'overview'}
