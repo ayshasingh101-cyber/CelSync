@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>CelSync</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Figtree:wght@400;500;600;700&family=Urbanist:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,600;1,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600&family=Figtree:wght@400;500;600;700&family=Urbanist:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,600;1,700&display=swap">
 <style>
 /* Layout: frosted-glass CRM shell — floating pill nav, constant left action rail, flex-wrap card rows per approved wireframes */
 :root{
@@ -594,6 +594,45 @@ button.srow2{width:100%;text-align:left;border-radius:12px;cursor:pointer}button
 .toast{background:rgba(17,20,23,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.18)}
 .banner{background:linear-gradient(140deg,rgba(255,255,255,.50),rgba(26,134,206,.14));border:1px solid rgba(255,255,255,.8);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.pcard,.nav,.rail,.modal,.drawer,.pop{background:rgba(255,255,255,.86)}}
+
+/* ---------- Celetel website look (celetel.com): cream canvas, Inter, lime pill buttons, white cards with soft green shadow ---------- */
+:root{--display:"Inter",ui-sans-serif,system-ui,sans-serif;--body:"Inter",ui-sans-serif,system-ui,sans-serif}
+:root:not([data-theme="dark"]){--bg:#F4F3EB;--ink:#111111;--muted:#55575A;--faint:#8A8E86;--line:rgba(17,17,17,.08);--line-2:rgba(17,17,17,.13);
+ --accent:#5E831F;--accent-ink:#111;--accent-soft:rgba(196,216,0,.20);--accent-text:#46651A;--ring:#C4D800;
+ --blob1:rgba(196,216,0,.11);--blob2:rgba(121,164,41,.08);--blob3:rgba(32,136,210,.10);--blob4:rgba(223,240,251,.70);--blob5:rgba(239,244,196,.70);
+ --glass:rgba(255,255,255,.80);--edge:rgba(17,17,17,.07);--blur:blur(18px) saturate(140%);
+ --surface:rgba(255,255,255,.86);--surface-2:#fff;--sunken:#F6F7F4;--hover:#F1F3EA;--inner:#F6F7F4;--inner-edge:#E3E6E0;
+ --shadow:0 50px 90px -50px rgba(70,101,26,.38),0 10px 30px -18px rgba(70,101,26,.18);--shadow-lg:0 40px 100px -30px rgba(70,101,26,.35);
+ --scrim:rgba(244,243,235,.55);--s-contacted:#2088D2;--s-replied:#C4D800;--s-meeting:#79A429;--s-proposal:#46651A;--ok:#5E831F;--ok-soft:#E3F1D6}
+body{font-family:var(--body);letter-spacing:-.005em}
+:root:not([data-theme="dark"]) body{background:#F4F3EB;color:#111}
+:root:not([data-theme="dark"]) .bgfx::after{background:radial-gradient(900px 520px at 85% 8%,rgba(239,244,196,.9),transparent 65%),radial-gradient(800px 500px at 100% 90%,rgba(223,240,251,.8),transparent 60%);mix-blend-mode:normal;opacity:.9}
+.phead h1{font-family:var(--display);font-weight:800;letter-spacing:-.025em}
+:root:not([data-theme="dark"]) .phead h1::after{content:'.';color:#79A429}
+h2,h3,.ch h3{font-family:var(--display);letter-spacing:-.02em}
+:root:not([data-theme="dark"]) .card,:root:not([data-theme="dark"]) .pcard,:root:not([data-theme="dark"]) .tablewrap{background:rgba(255,255,255,.88);border:1px solid rgba(17,17,17,.07);box-shadow:var(--shadow);border-radius:22px}
+:root:not([data-theme="dark"]) .nav,:root:not([data-theme="dark"]) .rail{background:rgba(255,255,255,.78);border:1px solid rgba(17,17,17,.08);box-shadow:0 10px 30px -18px rgba(70,101,26,.25)}
+:root:not([data-theme="dark"]) .card::before,:root:not([data-theme="dark"]) .pcard::before,:root:not([data-theme="dark"]) .rail::before,:root:not([data-theme="dark"]) .nav::before{display:none}
+:root:not([data-theme="dark"]) .deal,:root:not([data-theme="dark"]) .kcard,:root:not([data-theme="dark"]) .colh,:root:not([data-theme="dark"]) .mail,:root:not([data-theme="dark"]) .tpl,:root:not([data-theme="dark"]) .draft,:root:not([data-theme="dark"]) .cell,:root:not([data-theme="dark"]) .stat2,:root:not([data-theme="dark"]) .note,:root:not([data-theme="dark"]) .up,:root:not([data-theme="dark"]) .chatlog,:root:not([data-theme="dark"]) .apflow>div,:root:not([data-theme="dark"]) .gs,:root:not([data-theme="dark"]) .msg,:root:not([data-theme="dark"]) .thr.on,:root:not([data-theme="dark"]) .cty{background:#fff;border:1px solid #E3E6E0;box-shadow:0 1px 2px rgba(70,101,26,.04);backdrop-filter:none;-webkit-backdrop-filter:none}
+:root:not([data-theme="dark"]) .col{background:#F6F7F4;border:1px solid #E3E6E0;backdrop-filter:none;-webkit-backdrop-filter:none}
+:root:not([data-theme="dark"]) .ibtn,:root:not([data-theme="dark"]) .btn:not(.pri):not(.acc),:root:not([data-theme="dark"]) .chip:not(.on),:root:not([data-theme="dark"]) .search,:root:not([data-theme="dark"]) .seg,:root:not([data-theme="dark"]) .kpi .ring,:root:not([data-theme="dark"]) .field input,:root:not([data-theme="dark"]) .field select,:root:not([data-theme="dark"]) .field textarea{background:rgba(255,255,255,.9);border:1px solid rgba(17,17,17,.16);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+:root:not([data-theme="dark"]) .btn:not(.pri):not(.acc):hover,:root:not([data-theme="dark"]) .ibtn:hover,:root:not([data-theme="dark"]) .chip:not(.on):hover{background:#fff;border-color:rgba(17,17,17,.3)}
+.btn,.chip{border-radius:999px}
+:root:not([data-theme="dark"]) .btn.pri{background:#C4D800;color:#111;font-weight:600;border:0;box-shadow:0 12px 26px -14px rgba(130,150,0,.8)}
+:root:not([data-theme="dark"]) .btn.pri:hover{background:#B5C900}
+:root:not([data-theme="dark"]) .btn.pri .ic{color:#111}
+:root:not([data-theme="dark"]) .chip.on{background:#111;color:#fff;border-color:#111}
+:root:not([data-theme="dark"]) .nav a.on{background:#111;color:#fff;box-shadow:0 10px 22px -12px rgba(70,101,26,.6)}
+:root:not([data-theme="dark"]) .nav a:not(.on):hover{background:#F1F3EA}
+:root:not([data-theme="dark"]) .kpi .ring{background:#EEF4DC;border-color:#E3E6E0;color:#46651A}
+:root:not([data-theme="dark"]) .modal,:root:not([data-theme="dark"]) .drawer,:root:not([data-theme="dark"]) .pop{background:#fff;border:1px solid rgba(17,17,17,.07);box-shadow:0 40px 100px -30px rgba(70,101,26,.35),0 10px 30px -18px rgba(17,17,17,.15);backdrop-filter:none;-webkit-backdrop-filter:none}
+:root:not([data-theme="dark"]) .scrim{background:rgba(244,243,235,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+:root:not([data-theme="dark"]) .banner{background:#EFF4C4;border:1px solid #DDE7A0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+:root:not([data-theme="dark"]) .tag,:root:not([data-theme="dark"]) .badge{background:#EEF4DC;color:#46651A}
+:root:not([data-theme="dark"]) .field input:focus,:root:not([data-theme="dark"]) .field select:focus,:root:not([data-theme="dark"]) .field textarea:focus,:root:not([data-theme="dark"]) .search:focus-within{border-color:#79A429;box-shadow:0 0 0 3px rgba(196,216,0,.30)}
+:root:not([data-theme="dark"]) th{color:#55575A;font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.08em}
+:root:not([data-theme="dark"]) .drawer{{border:1px solid rgba(17,17,17,.08)!important}}
+:root:not([data-theme="dark"]) .zone.won{{background:#EFF4C4;border-color:#C4D800}
 </style>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
