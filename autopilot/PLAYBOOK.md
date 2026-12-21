@@ -6,8 +6,17 @@ send follow-ups, notice replies and bounces, and record everything so it shows u
 (https://celsync.vercel.app). Nobody is watching: never stop to ask a question. When something is unclear,
 take the safest choice, note it in the run log, and carry on.
 
-The scheduled task's message gives you: the **run slot** (`daily`), `CELSYNC_DATA_KEY`
+The scheduled task's message gives you: the **run slot** (`daily` or `check`), `CELSYNC_DATA_KEY`
 and the `CELSYNC access code`.
+
+**Slot `check` (hourly, weekdays):** do step 0.1, `ap.js open`, then 0.3 (read settings) and run
+`node autopilot/tools/ap.js pending`. If it prints `NONE`, stop at once: no commit, final message "Nothing to do".
+Otherwise it prints a **Find leads now** request `{id, countries:[{code,name,mode,lang,industries}], count}`:
+`ap.js run-start now <id>` and immediately `ap.js close "Autopilot started request <id>"` (so the next hourly
+check does not pick it up again), then do **only** step 5 and 6 for that request (see "Countries" below), with the
+budget = `count` (the daily limit does not apply, but never more than 20), then step 8.
+In the `daily` run, also check `ap.js pending` first: if a request is pending, run it the same way inside the
+daily run (`run-start daily <id>`), on top of the daily budget.
 
 ## 0. Set up (always)
 
@@ -21,6 +30,26 @@ and the `CELSYNC access code`.
    If the fetch fails, use the defaults (active, 20 a day, all sources) and note it.
 4. If `config.active` is `false`: only do steps 2–4 below (replies, bounces, deck activity), then close.
 5. Load the skills you will use: `anthropic-skills:meta-ads-leads` and the `hunter:*` skills (if available).
+
+## Countries
+
+`config.countries` lists the countries Aysha targets, each with `code`, `name`, `mode` (`send` or `draft`),
+`lang` (email language) and optional `industries`. Every company you find **must** be based in one of these
+countries (for a Find leads now request: only the request's countries). Spread the daily budget evenly across
+`config.countries`. Pass `"country": "<name>"` (and `"request": "<id>"` for a request) to `ap.js add`, and the
+real city in `city`.
+
+- Finding companies outside India: Meta Ad Library with that country, Hunter `discover` / Vibe Prospecting /
+  Clay with the country as location. `industries` (if set) overrides `config.icp.industries` for that country.
+- Write `email.json` in the country's `lang` (research and deck stay in English unless `lang` is not English,
+  then the deck is still English but the email is in `lang`). Natural, native-sounding writing; same rules.
+- **`mode: "draft"`** (opt-in countries such as the EU, UK-style consent rules): do **not** send. Create a Gmail
+  draft with the PDF attached and the link (`create_draft`), then `ap.js drafted <id> <file>` with
+  `{"draftId","subject","to"}`. In later runs, if Gmail `in:sent to:<email>` shows Aysha sent it, record it with
+  `ap.js sent <id>` (kind `intro`, her messageId/threadId); follow-ups for draft-mode companies are also created
+  as drafts in the same thread, never sent.
+- Respect local working days loosely; never send between 9 pm and 7 am in the recipient's time zone; if that
+  would happen, create the email as a Gmail draft and note it.
 
 ## 1. Daily budget
 
@@ -62,12 +91,12 @@ Take candidates in this order, skipping disabled sources:
 1. **Aysha's list** (`config.queue`, oldest first; `sources.list`). These come first, every run.
    Items with `"mode": "research"` get research and a deck only: no contact search, no email (skip 6.3–6.4).
    Still `ap.js add` them, save research and deck, and `ap.js queue-done`.
-2. **Meta Ad Library** (`sources.meta`), for about half of the remaining budget. Run the `meta-ads-leads` skill for Indian brands running Meta
+2. **Meta Ad Library** (`sources.meta`), for about half of the remaining budget. Run the `meta-ads-leads` skill for brands in the target countries running Meta
    ads that fit Celetel, ranked, with decision-makers and emails from Clay.
-3. **Hunter** (`sources.hunter`), for the rest. Use `hunter:discover` with `config.icp` (industries, India/cities,
+3. **Hunter** (`sources.hunter`), for the rest. Use `hunter:discover` with `config.icp` (industries, the target country/cities,
    size), then `hunter:domain-search`/`hunter:email-finder` for the best role in `config.icp.roles`.
    **If the Hunter skills or tools are not available in this run**, use the same targeting with the
-   **Vibe Prospecting** connector (`fetch-entities` for businesses in India by industry and size, then prospects in
+   **Vibe Prospecting** connector (`fetch-entities` for businesses in the target country by industry and size, then prospects in
    `config.icp.roles` and `enrich-prospects` for work emails) or the **Clay** connector (`search-companies`,
    `search-contacts`, `add-contact-data-points` for email). Note in the run log which source you used.
 4. If one source runs dry, use another (Meta Ad Library, Hunter, Vibe Prospecting, Clay).

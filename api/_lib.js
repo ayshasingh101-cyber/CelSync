@@ -74,6 +74,8 @@ const DEFAULT_CONFIG = {
   sources: { list: true, meta: true, hunter: true },
   icp: { industries: ['D2C brands', 'Fashion & beauty', 'OTT & media', 'Fintech & NBFC', 'Edtech', 'Healthcare', 'Real estate', 'Retail chains', 'Travel & hospitality'], cities: ['India'], size: '11-1000 employees', roles: ['Founder', 'CEO', 'CMO', 'Head of Marketing', 'Growth', 'CRM / Retention', 'Customer Experience'] },
   followups: { fu1: 3, fu2: 7, last: 14 },
+  countries: [{ code: 'IN', name: 'India', mode: 'send', lang: 'English', industries: '' }],
+  runNow: null,
   queue: [], stop: [], overrides: {}, updatedAt: null
 };
 async function getConfig() { const c = await blobJSON('config.json', null); return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_CONFIG)), c || {}); }

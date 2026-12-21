@@ -18,7 +18,9 @@
 //   node autopilot/tools/ap.js contact <id> <json>       replace the main contact {name,role,email}
 //   node autopilot/tools/ap.js queue-done <queueId> [id] mark a CelSync queue item as handled
 //   node autopilot/tools/ap.js config <config.json>      save the settings fetched from /api/autopilot for this run
-//   node autopilot/tools/ap.js run-start <slot>          begin a run log
+//   node autopilot/tools/ap.js run-start <slot> [reqId]  begin a run log (reqId: a 'Find leads now' request)
+//   node autopilot/tools/ap.js pending                   prints the 'Find leads now' request still to do, or NONE
+//   node autopilot/tools/ap.js drafted <id> <mail.json>  record an intro saved as a Gmail draft (opt-in countries)
 //   node autopilot/tools/ap.js run-end <summary.json>    finish the run log
 //   node autopilot/tools/ap.js close "<commit message>"  encrypt, commit and push (always run this last)
 //   node autopilot/tools/ap.js encrypt|decrypt <in> <out>
@@ -105,7 +107,7 @@ const [cmd, a1, a2, ...rest] = process.argv.slice(2);
       const d = domOf(x.domain || x.website || (x.contact && x.contact.email) || '');
       const dup = s.companies.find(c => (d && !PERSONAL.test(d) && c.domain === d) || norm(c.name) === norm(x.name));
       if (dup) { console.log(dup.id); console.error(`already known: ${dup.name}`); break; }
-      const c = { id: rid('ap', 10), name: x.name, legal: x.legal || '', domain: PERSONAL.test(d) ? '' : d, website: x.website || '', industry: x.industry || 'Other', city: x.city || 'India', source: x.source || 'list', queueId: x.queueId || '', contact: Object.assign({ name: '', role: '', email: '' }, x.contact || {}), alt: x.alt || [], why: x.why || '', notes: x.notes || '', stage: 'researched', step: 0, fit: x.fit || 60, products: [], addedAt: today(), updatedAt: nowISO(), followups: 0 };
+      const c = { id: rid('ap', 10), name: x.name, legal: x.legal || '', domain: PERSONAL.test(d) ? '' : d, website: x.website || '', industry: x.industry || 'Other', city: x.city || '', country: x.country || 'India', request: x.request || '', source: x.source || 'list', queueId: x.queueId || '', contact: Object.assign({ name: '', role: '', email: '' }, x.contact || {}), alt: x.alt || [], why: x.why || '', notes: x.notes || '', stage: 'researched', step: 0, fit: x.fit || 60, products: [], addedAt: today(), updatedAt: nowISO(), followups: 0 };
       s.companies.unshift(c); act(s, c.id, `Found by Autopilot (${{ meta: 'Meta Ad Library', hunter: 'Hunter', list: 'your list' }[c.source] || c.source})`, 'search'); bump(s, 'found'); save(s); console.log(c.id); break;
     }
     case 'research': {
@@ -170,8 +172,16 @@ const [cmd, a1, a2, ...rest] = process.argv.slice(2);
     case 'log': { const s = load(), c = co(s, a1); act(s, c.id, [a2, ...rest].join(' '), 'edit'); save(s); console.log('logged'); break; }
     case 'contact': { const s = load(), c = co(s, a1), x = readJSON(a2); if (c.contact.email) c.alt = [c.contact, ...(c.alt || [])].slice(0, 5); c.contact = Object.assign({ name: '', role: '', email: '' }, x); c.updatedAt = nowISO(); act(s, c.id, `Contact set to ${x.name || x.email}`, 'users'); save(s); console.log('contact updated'); break; }
     case 'queue-done': { const s = load(); if (!s.queueDone.includes(a1)) s.queueDone.push(a1); if (a2) { const c = co(s, a2); c.queueId = a1; } save(s); console.log('queue item done'); break; }
+    case 'pending': { const s = load(), c = conf(), r = c.runNow; if (!r || (s.requestsDone || []).includes(r.id)) { console.log('NONE'); process.exit(3); } console.log(JSON.stringify(Object.assign({}, r, { countries: r.countries.map(k => (c.countries || []).find(x => x.code === k) || { code: k }) }), null, 1)); break; }
+    case 'drafted': {
+      const s = load(), c = co(s, a1), m = readJSON(a2);
+      c.draft = { id: m.draftId || '', subject: m.subject || '', to: m.to || c.contact.email, at: nowISO() }; c.updatedAt = nowISO();
+      act(s, c.id, `Intro saved as a Gmail draft for you to send · “${m.subject || ''}”`, 'mail');
+      s.tasks.unshift({ id: rid('t', 10), acc: c.id, title: `Review and send the intro draft to ${c.contact.name || c.contact.email}`, date: today(), time: '', type: 'task', done: false, auto: true });
+      save(s); console.log('draft recorded'); break;
+    }
     case 'config': { fs.mkdirSync(WORK, { recursive: true }); const c = readJSON(a1); fs.writeFileSync(CONF, JSON.stringify(c.config || c, null, 1)); console.log('config saved'); break; }
-    case 'run-start': { const s = load(); s.runs.unshift({ id: rid('r', 8), slot: a1 || 'run', startedAt: nowISO(), date: today(), found: 0, researched: 0, decks: 0, sent: 0, followups: 0, replies: 0, bounces: 0 }); s.runs = s.runs.slice(0, 200); save(s); console.log('run started'); break; }
+    case 'run-start': { const s = load(); s.requestsDone = s.requestsDone || []; if (a2 && !s.requestsDone.includes(a2)) s.requestsDone.push(a2); s.runs.unshift({ id: rid('r', 8), slot: a1 || 'run', request: a2 || '', startedAt: nowISO(), date: today(), found: 0, researched: 0, decks: 0, sent: 0, followups: 0, replies: 0, bounces: 0 }); s.runs = s.runs.slice(0, 200); save(s); console.log('run started'); break; }
     case 'run-end': { const s = load(), r = run(s) || die('no open run'); const x = a1 && fs.existsSync(a1) ? readJSON(a1) : {}; Object.assign(r, { endedAt: nowISO(), notes: x.notes || '', errors: x.errors || [] }); save(s); console.log(JSON.stringify(r)); break; }
     case 'close': {
       const s = load(); fs.writeFileSync(path.join(VAULT, 'state.enc'), enc(s));

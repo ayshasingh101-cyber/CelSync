@@ -546,6 +546,15 @@ button.stp:hover{border-color:var(--line-2)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
 /* autopilot */
+
+/* countries */
+.ctys{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.cty{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:16px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);box-shadow:0 4px 16px rgba(26,134,206,.08)}
+.cty b{font-size:15px}.cty span{font-size:12.5px;color:var(--muted)}
+.cty .acts{display:flex;gap:6px;margin-top:8px;align-items:center}
+.qk{display:flex;flex-wrap:wrap;gap:6px}
+select.ctysel{appearance:auto;padding-right:10px;cursor:pointer;font:inherit}
+[data-theme="dark"] .cty{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
 /*GLASS*/
 .apflow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .apflow>div{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:16px;background:var(--sunken);border:1px solid var(--edge)}
@@ -1937,7 +1946,7 @@ const STORDER=['researched','contacted','replied','meeting','proposal','won'];
 function apMerge(){const st=AP.data;if(!st)return;let added=0;
  (st.companies||[]).forEach(c=>{let a=acc(c.id)||S.accounts.find(x=>(c.domain&&x.domain===c.domain)||norm(x.name)===norm(c.name));
   const stage=apStage(c.stage);
-  if(!a){a={id:c.id,name:c.name,industry:c.industry||'Other',city:c.city||'India',source:'Autopilot',deal:c.deal||'',value:0,stage,step:c.step||0,closes:day(45),owner:'AS',fit:c.fit||60,products:c.products||[],contact:{first:(c.contact.name||'').split(' ')[0],name:c.contact.name||'',role:c.contact.role||'Contact',email:c.contact.email||''},deck:'',deckUrl:'',lastMail:c.lastMail||null,lastTouch:c.lastMail||c.addedAt||day(0),brief:c.brief||'',why:c.why||'',idea:c.idea||'',star:false,notes:[],addedAt:c.addedAt||day(0),firstMail:c.firstMail||null,domain:c.domain||'',website:c.website||''};S.accounts.unshift(a);added++}
+  if(!a){a={id:c.id,name:c.name,industry:c.industry||'Other',city:c.city||c.country||'India',country:c.country||'India',source:'Autopilot',deal:c.deal||'',value:0,stage,step:c.step||0,closes:day(45),owner:'AS',fit:c.fit||60,products:c.products||[],contact:{first:(c.contact.name||'').split(' ')[0],name:c.contact.name||'',role:c.contact.role||'Contact',email:c.contact.email||''},deck:'',deckUrl:'',lastMail:c.lastMail||null,lastTouch:c.lastMail||c.addedAt||day(0),brief:c.brief||'',why:c.why||'',idea:c.idea||'',star:false,notes:[],addedAt:c.addedAt||day(0),firstMail:c.firstMail||null,domain:c.domain||'',website:c.website||''};S.accounts.unshift(a);added++}
   a.auto=true;a.apId=c.id;
   if(c.stage==='bounced'||c.stage==='stopped'){if(a.stage!=='won'){a.stage='lost';a.lostReason=c.stage==='bounced'?'Email bounced':'Autopilot stopped'}}
   else if(a.stage!=='lost'&&a.stage!=='won'&&STORDER.indexOf(stage)>STORDER.indexOf(a.stage))a.stage=stage;
@@ -1946,7 +1955,7 @@ function apMerge(){const st=AP.data;if(!st)return;let added=0;
   ['lastMail','firstMail'].forEach(k=>{if(c[k]&&(!a[k]||(k==='lastMail'?c[k]>a[k]:c[k]<a[k])))a[k]=c[k]});
   if(c.lastMail&&(!a.lastTouch||c.lastMail>a.lastTouch))a.lastTouch=c.lastMail;
   if(c.contact&&c.contact.email&&!a.contact.email)Object.assign(a.contact,{email:c.contact.email,name:a.contact.name||c.contact.name||'',first:a.contact.first||(c.contact.name||'').split(' ')[0],role:a.contact.role&&a.contact.role!=='Contact not added yet'?a.contact.role:(c.contact.role||'Contact')});
-  ['brief','why','idea','deal','website','domain'].forEach(k=>{if(c[k]&&!a[k])a[k]=c[k]});
+  ['brief','why','idea','deal','website','domain'].forEach(k=>{if(c[k]&&!a[k])a[k]=c[k]});if(c.country&&!a.country)a.country=c.country;if(c.draft&&!a.firstMail)a.apDraft=c.draft;
   if(c.fit&&a.fit===60)a.fit=c.fit;if(c.products&&c.products.length&&!(a.products||[]).length)a.products=c.products;
   if(c.deckId){a.apDeck=c.deckId;a.deckUrl=c.deckUrl;a.deck=a.deck||'Pitch deck';if(!a.deckData||a.deckData.remote)a.deckData={at:c.deckAt,remote:c.deckId,data:(a.deckData&&a.deckData.remote===c.deckId)?a.deckData.data:null}}
   if(c.researchAt&&(!a.research||a.research.remote)){a.research={at:c.researchAt,remote:c.id,data:a.research&&a.research.remote?a.research.data:null}}
@@ -2049,6 +2058,51 @@ const _vo=V.overview;V.overview=Object.assign(()=>{const h=_vo();if(!apOn()||!AP
  const i=h.indexOf('<div class="row"');return i<0?h+b:h.slice(0,i)+b+h.slice(i)},{after:_vo.after});
 /* keep accounts' remote docs counted on the Research and Decks pages */
 const _dov=docView;docView=function(a){let h=_dov(a);if(a.research&&a.research.remote)h=h.replace(/<button class="btn[^"]*" data-act="docEdit">[\s\S]*?<\/button>/,'');return h};
+
+/* ================= Countries: targeting + filters ================= */
+const COUNTRIES=('AE:United Arab Emirates|AF:Afghanistan|AL:Albania|AM:Armenia|AO:Angola|AR:Argentina|AT:Austria|AU:Australia|AZ:Azerbaijan|BA:Bosnia and Herzegovina|BD:Bangladesh|BE:Belgium|BG:Bulgaria|BH:Bahrain|BN:Brunei|BO:Bolivia|BR:Brazil|BT:Bhutan|BW:Botswana|BY:Belarus|CA:Canada|CH:Switzerland|CI:Ivory Coast|CL:Chile|CM:Cameroon|CN:China|CO:Colombia|CR:Costa Rica|CY:Cyprus|CZ:Czechia|DE:Germany|DK:Denmark|DO:Dominican Republic|DZ:Algeria|EC:Ecuador|EE:Estonia|EG:Egypt|ES:Spain|ET:Ethiopia|FI:Finland|FJ:Fiji|FR:France|GB:United Kingdom|GE:Georgia|GH:Ghana|GR:Greece|GT:Guatemala|HK:Hong Kong|HR:Croatia|HU:Hungary|ID:Indonesia|IE:Ireland|IL:Israel|IN:India|IQ:Iraq|IS:Iceland|IT:Italy|JM:Jamaica|JO:Jordan|JP:Japan|KE:Kenya|KH:Cambodia|KR:South Korea|KW:Kuwait|KZ:Kazakhstan|LA:Laos|LB:Lebanon|LI:Liechtenstein|LK:Sri Lanka|LT:Lithuania|LU:Luxembourg|LV:Latvia|MA:Morocco|MD:Moldova|ME:Montenegro|MG:Madagascar|MK:North Macedonia|MM:Myanmar|MN:Mongolia|MT:Malta|MU:Mauritius|MV:Maldives|MX:Mexico|MY:Malaysia|MZ:Mozambique|NA:Namibia|NG:Nigeria|NL:Netherlands|NO:Norway|NP:Nepal|NZ:New Zealand|OM:Oman|PA:Panama|PE:Peru|PH:Philippines|PK:Pakistan|PL:Poland|PT:Portugal|PY:Paraguay|QA:Qatar|RO:Romania|RS:Serbia|RW:Rwanda|SA:Saudi Arabia|SE:Sweden|SG:Singapore|SI:Slovenia|SK:Slovakia|SN:Senegal|SV:El Salvador|TH:Thailand|TN:Tunisia|TR:Turkey|TT:Trinidad and Tobago|TW:Taiwan|TZ:Tanzania|UA:Ukraine|UG:Uganda|US:United States|UY:Uruguay|UZ:Uzbekistan|VE:Venezuela|VN:Vietnam|ZA:South Africa|ZM:Zambia|ZW:Zimbabwe').split('|').map(x=>{const [c,n]=x.split(':');return{code:c,name:n}});
+const CNAME=Object.fromEntries(COUNTRIES.map(c=>[c.code,c.name]));
+const OPT_IN=new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO CH CA AU'.split(' '));
+const QUICK=['IN','AE','SA','GB','AT','DE','SG','US','AU','ID','MY','NG','KE','ZA','QA','BD'];
+const LANG={AT:'German',DE:'German',CH:'German',FR:'French',BE:'French',ES:'Spanish',MX:'Spanish',IT:'Italian',PT:'Portuguese',BR:'Portuguese',NL:'Dutch',ID:'Indonesian',SA:'Arabic',AE:'English',JP:'Japanese',TR:'Turkish',PL:'Polish'};
+const ctry=a=>a.country||'India';
+UI.ctry=UI.ctry||'';
+function apCountries(){const c=AP.config||{};return (c.countries&&c.countries.length?c.countries:[{code:'IN',name:'India',mode:'send',lang:'English'}])}
+function countryCard(){const L=apCountries(),c=AP.config||{},pr=c.runNow&&!((AP.data&&AP.data.runs)||[]).some(r=>r.request===c.runNow.id)?c.runNow:null;
+ return card('Countries',`<p class="sub" style="margin:-4px 0 12px">Autopilot finds companies only in these countries. Click a country to find leads there now.</p>
+ <div class="ctys">${L.map(x=>`<div class="cty"><b>${esc(x.name)}</b><span>${x.mode==='draft'?'Emails as Gmail drafts':'Sends automatically'} · ${esc(x.lang||'English')}</span><div class="acts"><button class="btn sm pri" data-act="ctyRun" data-k="${x.code}">${ic('search')}Find leads now</button><button class="btn sm" data-act="ctyEdit" data-k="${x.code}">${ic('edit')}</button>${L.length>1?`<button class="ibtn sm" data-act="ctyDel" data-k="${x.code}" aria-label="Remove ${esc(x.name)}">${ic('x')}</button>`:''}</div></div>`).join('')}</div>
+ ${pr?`<div class="banner" style="margin:12px 0 0">${ic('clock')}<span><b>Finding ${pr.count} compan${pr.count===1?'y':'ies'} in ${esc(pr.countries.map(k=>CNAME[k]||k).join(', '))}</b> · starts within the hour on weekdays (11 am–7 pm India time), otherwise in the next morning run.</span><button class="btn sm" data-act="ctyCancel">Cancel</button></div>`:''}
+ <h5 class="cap" style="margin:18px 0 8px">Add a country</h5><div class="qk">${QUICK.filter(k=>!L.some(x=>x.code===k)).map(k=>`<button class="chip" data-act="ctyPick" data-k="${k}">${esc(CNAME[k])}</button>`).join('')}</div>
+ <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="ctyIn" list="ctyList" placeholder="Search any country" style="flex:1;min-width:180px;height:40px;border-radius:99px;padding:0 14px;border:1px solid var(--edge);background:var(--surface)"><datalist id="ctyList">${COUNTRIES.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist><button class="btn" data-act="ctyPickIn">${ic('plus')}Add</button></div>`,{flex:'1 1 100%'})}
+function ctyModal(code,run){const ex=apCountries().find(x=>x.code===code),nm=CNAME[code]||code,draft=!!(ex&&ex.mode==='draft');
+ openModal(`<div class="mh"><div style="flex:1"><h3>${run?'Find leads in ':''}${esc(nm)}</h3><p>${run?'Autopilot finds companies there, researches each one, makes the deck and writes the intro email.':'How Autopilot works with companies in '+esc(nm)+'.'}</p></div>${xBtn()}</div>
+ <div class="form">${run?`<div class="field"><label for="cyN">How many companies</label><select id="cyN">${[5,10,15,20].map(n=>`<option ${n===10?'selected':''}>${n}</option>`).join('')}</select></div>`:''}
+ <div class="field"><label for="cyM">Intro emails</label><select id="cyM"><option value="send" ${draft?'':'selected'}>Send automatically</option><option value="draft" ${draft?'selected':''}>Save as Gmail drafts for me</option></select></div>
+ <div class="field"><label for="cyL">Email language</label><select id="cyL">${['English',...new Set(Object.values(LANG))].filter((v,i,a)=>a.indexOf(v)===i).map(l=>`<option ${l===((ex&&ex.lang)||'English')?'selected':''}>${l}</option>`).join('')}</select></div>
+ <div class="field ${run?'':'full'}"><label for="cyI">Industries (optional)</label><input id="cyI" value="${esc(ex&&ex.industries||'')}" placeholder="Leave empty to use your targeting"></div></div>
+ ${OPT_IN.has(code)?`<div class="note" style="margin-top:12px">${esc(nm)} usually needs a person's prior consent before marketing emails, even to businesses, so you may prefer drafts there. Your choice.</div>`:''}
+ <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ctySave" data-k="${code}" ${run?'data-run="1"':''}>${run?ic('search')+'Start':'Save'}</button></div>`)}
+Object.assign(A,{
+ ctyPick:b=>ctyModal(b.dataset.k,true),
+ ctyPickIn:()=>{const v=(document.getElementById('ctyIn').value||'').trim().toLowerCase();const c=COUNTRIES.find(x=>x.name.toLowerCase()===v||x.code.toLowerCase()===v);if(!c){toast('Pick a country from the list','x');return}ctyModal(c.code,true)},
+ ctyRun:b=>ctyModal(b.dataset.k,true),
+ ctyEdit:b=>ctyModal(b.dataset.k,false),
+ ctySave:async b=>{const code=b.dataset.k,run=!!b.dataset.run,L=apCountries().slice();const x={code,name:CNAME[code]||code,mode:document.getElementById('cyM').value,lang:document.getElementById('cyL').value,industries:document.getElementById('cyI').value.trim()};
+  const i=L.findIndex(y=>y.code===code);if(i>=0)L[i]=x;else L.push(x);const n=run?+document.getElementById('cyN').value:0;closeAll();
+  const ok=await apPost({op:'config',config:{countries:L}});if(!ok)return;
+  if(run)apPost({op:'runNow',countries:[code],count:n},`Finding ${n} companies in ${x.name}. Starts within the hour.`);else toast(`${x.name} saved`,'check')},
+ ctyDel:b=>{const L=apCountries().filter(x=>x.code!==b.dataset.k);apPost({op:'config',config:{countries:L}},`${CNAME[b.dataset.k]||b.dataset.k} removed`)},
+ ctyCancel:()=>apPost({op:'runNow',cancel:true},'Cancelled'),
+ ctyFilter:b=>{UI.ctry=b.value||'';render(true)}
+});
+/* Autopilot page: countries card first */
+const _vap=V.autopilot;V.autopilot=Object.assign(()=>{const h=_vap();if(!apOn())return h;const i=h.indexOf('<div class="row">');return i<0?h:h.slice(0,i)+`<div class="row">${countryCard()}</div>`+h.slice(i)},{after:_vap.after});
+/* country filter on Prospects and Pipeline */
+function ctyFilterHTML(){const set=[...new Set(S.accounts.map(ctry))].sort();if(set.length<2&&!UI.ctry)return '';return `<select class="chip ctysel" aria-label="Country" onchange="A.ctyFilter(this)"><option value="">All countries</option>${set.map(c=>`<option ${UI.ctry===c?'selected':''}>${esc(c)}</option>`).join('')}</select>`}
+['prospects','pipeline'].forEach(k=>{const f=V[k];V[k]=Object.assign(()=>{const all=S.accounts;if(UI.ctry)S.accounts=all.filter(a=>ctry(a)===UI.ctry);let h;try{h=f()}finally{S.accounts=all}const sel=ctyFilterHTML();return sel?h.replace('<div class="toolbar"><label class="search">','<div class="toolbar">'+sel+'<label class="search">'):h},{after:f.after})});
+/* country in the company form and drawer header */
+const _af=accForm;accForm=function(a){const h=_af(a),v=a&&a.country||'India';return h.replace('<div class="field"><label for="fS">Lead source</label>',`<div class="field"><label for="fCo">Country</label><input id="fCo" list="ctyList2" value="${esc(v)}"><datalist id="ctyList2">${COUNTRIES.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist></div><div class="field"><label for="fS">Lead source</label>`)};
+const _raf=readAccForm;readAccForm=function(a){const r=_raf(a);if(r){const f=document.getElementById('fCo');if(f)a.country=f.value.trim()||'India'}return r};
 
 /* ================= render ================= */
 function current(){const v=location.hash.slice(1);return V[v]?v:'overview'}

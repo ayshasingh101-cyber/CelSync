@@ -7,6 +7,8 @@
 //       'stop'     { value }      (domain or email Autopilot must never contact again)
 //       'unstop'   { value }
 //       'override' { id, stage }  (stage you set in CelSync; Autopilot respects it)
+//       'runNow'   { countries: ['AT'], count }  find leads in these countries at the next hourly check
+//                  { cancel: true }
 const crypto = require('crypto');
 const L = require('./_lib.js');
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
@@ -27,6 +29,12 @@ module.exports = async (req, res) => {
       if (n.sources) ['list', 'meta', 'hunter'].forEach(k => { if (typeof n.sources[k] === 'boolean') c.sources[k] = n.sources[k]; });
       if (n.icp) ['industries', 'cities', 'roles'].forEach(k => { if (Array.isArray(n.icp[k])) c.icp[k] = n.icp[k].map(x => clean(x, 60)).filter(Boolean).slice(0, 30); });
       if (n.icp && n.icp.size != null) c.icp.size = clean(n.icp.size, 60);
+      if (Array.isArray(n.countries)) {
+        const seen = new Set();
+        const L2 = n.countries.map(x => ({ code: clean(x.code, 2).toUpperCase(), name: clean(x.name, 60), mode: x.mode === 'draft' ? 'draft' : 'send', lang: clean(x.lang, 30) || 'English', industries: clean(x.industries, 200) }))
+          .filter(x => /^[A-Z]{2}$/.test(x.code) && x.name && !seen.has(x.code) && seen.add(x.code)).slice(0, 40);
+        if (L2.length) c.countries = L2;
+      }
       if (n.followups) ['fu1', 'fu2', 'last'].forEach(k => { if (n.followups[k] != null) c.followups[k] = Math.max(1, Math.min(60, Math.round(+n.followups[k]) || c.followups[k])); });
     } else if (b.op === 'queue') {
       (Array.isArray(b.add) ? b.add : []).slice(0, 100).forEach(x => {
@@ -43,6 +51,13 @@ module.exports = async (req, res) => {
     } else if (b.op === 'override') {
       if (!L.safeId(b.id)) return L.send(res, 400, { error: 'Bad company id.' });
       if (b.stage) c.overrides[b.id] = { stage: clean(b.stage, 20), at: new Date().toISOString() }; else delete c.overrides[b.id];
+    } else if (b.op === 'runNow') {
+      if (b.cancel) c.runNow = null;
+      else {
+        const codes = (Array.isArray(b.countries) ? b.countries : []).map(x => clean(x, 2).toUpperCase()).filter(x => c.countries.some(y => y.code === x));
+        if (!codes.length) return L.send(res, 400, { error: 'Add the country first.' });
+        c.runNow = { id: 'rq' + crypto.randomBytes(5).toString('hex'), countries: codes, count: Math.max(1, Math.min(20, Math.round(+b.count) || 10)), at: new Date().toISOString() };
+      }
     } else return L.send(res, 400, { error: 'Unknown op.' });
     c.updatedAt = new Date().toISOString();
     await L.blobPut('config.json', c);
