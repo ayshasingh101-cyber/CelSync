@@ -66,7 +66,11 @@ Take candidates in this order, skipping disabled sources:
    ads that fit Celetel, ranked, with decision-makers and emails from Clay.
 3. **Afternoon: Hunter** (`sources.hunter`). Use `hunter:discover` with `config.icp` (industries, India/cities,
    size), then `hunter:domain-search`/`hunter:email-finder` for the best role in `config.icp.roles`.
-4. If one source runs dry, use the other.
+   **If the Hunter skills or tools are not available in this run**, use the same targeting with the
+   **Vibe Prospecting** connector (`fetch-entities` for businesses in India by industry and size, then prospects in
+   `config.icp.roles` and `enrich-prospects` for work emails) or the **Clay** connector (`search-companies`,
+   `search-contacts`, `add-contact-data-points` for email). Note in the run log which source you used.
+4. If one source runs dry, use another (Meta Ad Library, Hunter, Vibe Prospecting, Clay).
 
 For each candidate:
 - Skip it if `node autopilot/tools/ap.js known <domain>` prints KNOWN or STOP LIST.
@@ -74,8 +78,9 @@ For each candidate:
   `ap.js add` and `ap.js stage <id> contacted "Already emailed before Autopilot"` so CelSync shows it, but don't
   email again.
 - Pick **one** decision-maker with a work email at the company's own domain (not gmail/yahoo for a company that
-  has its own domain). Verify it with `hunter:email-verifier`; only `valid` (or `accept_all` with a named person)
-  may be emailed. No email you can trust → add the company with `ap.js add`, `ap.js log <id> "No verified
+  has its own domain). Verify it with `hunter:email-verifier` when available; only `valid` (or `accept_all` with a named
+  person) may be emailed. Without Hunter, only email addresses that Clay or Vibe Prospecting mark as
+  verified/valid may be emailed. No email you can trust → add the company with `ap.js add`, `ap.js log <id> "No verified
   contact yet"`, and move on.
 - `ap.js add <file>` with `{name, website, domain, industry, city, source: "list"|"meta"|"hunter", queueId,
   contact: {name, role, email}}`. For a queue item also run `ap.js queue-done <queueId> <id>`.
