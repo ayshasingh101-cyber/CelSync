@@ -984,7 +984,7 @@ V.pipeline=()=>{
  const owners=[['','Everyone','··'],...S.team.map(m=>[m.id,m.id==='AS'?'Aysha':m.role,m.id])];
  const body=UI.pipeView==='board'?`<div class="boardwrap"><div class="board">${STAGES.map(s=>{const list=act.filter(a=>a.stage===s.id&&f(a));return `<div class="col" data-drop="${s.id}"><div class="colh"><i style="background:var(${s.c})"></i>${s.label}<small>${list.length}</small><button data-act="newProspect" data-stage="${s.id}" aria-label="Add deal to ${s.label}" title="Add deal to ${s.label}">${ic('plus')}</button></div>
    ${list.map(a=>`<div class="kcard" draggable="true" data-drag="${a.id}" data-act="open" data-id="${a.id}" style="--sc:var(${s.c})" role="button" tabindex="0" aria-label="${esc(a.deal)}, ${esc(a.name)}"><span class="meta"><span>Closes ${fmtD(a.closes)}</span><button class="kmore" data-act="dealMenu" data-id="${a.id}" aria-label="More actions for ${esc(a.name)}" title="Move, edit, won or lost">${ic('more')}</button></span><b>${esc(a.deal)}</b><span class="co">${esc(a.name)}</span><span><span class="tag">${esc(stepLabel(a))}</span></span><div class="foot"><span class="val"><small>Fit score</small> <b class="num">${a.fit}</b></span>${ownerChip(a.owner)}</div></div>`).join('')||`<p class="empty" style="padding:14px 6px">Drop a card here</p>`}</div>`}).join('')}
-   <div class="wl"><div class="zone won" data-drop="won"><span class="zi">${ic('check')}</span><b>Won</b>${won.length} this month<span style="font-size:11px">drop a card here</span></div><div class="zone" data-drop="lost"><span class="zi">${ic('x')}</span><b>Lost</b>${lost.length} this month<br><span style="font-size:11px">drop a card here</span></div></div></div></div>`
+   <div class="wl"><div class="zone won" data-drop="won"><span class="zi">${ic('check')}</span><b>Won</b>${won.length} in total<span style="font-size:11px">drop a card here</span></div><div class="zone" data-drop="lost"><span class="zi">${ic('x')}</span><b>Lost</b>${lost.length} in total<br><span style="font-size:11px">drop a card here</span></div></div></div></div>`
  :`<div class="tablewrap"><table><thead><tr><th>Company</th><th>Deal</th><th>Stage</th><th>Outreach step</th><th>Fit</th><th>Closes</th><th>Owner</th><th></th></tr></thead><tbody>${S.accounts.filter(f).map(a=>`<tr class="click" data-act="open" data-id="${a.id}" tabindex="0"><td><b style="font-weight:600">${esc(a.name)}</b></td><td>${esc(a.deal)}</td><td>${stageTag(a.stage)}</td><td>${esc(stepLabel(a))}</td><td class="num">${a.fit}</td><td>${fmtD(a.closes)}</td><td><span class="role ${member(a.owner).role}">${member(a.owner).role}</span></td><td><button class="ibtn sm" data-act="dealMenu" data-id="${a.id}" aria-label="More actions">${ic('more')}</button></td></tr>`).join('')}</tbody></table></div>`;
  return head('Deal<br>Pipeline',[kpi('bars',act.length,'Open deals'),kpi('reply',replied,'Replied, waiting on you'),kpi('file',props,'Proposals out'),kpi('cal',meet,'Meetings this week','<span class="badge">next 7 days</span>')])+
  `<div class="toolbar"><label class="search">${ic('search')}<input id="pipeQ" placeholder="Search deals" value="${esc(UI.pipeQ)}" aria-label="Search deals"></label>
@@ -2103,6 +2103,64 @@ function ctyFilterHTML(){const set=[...new Set([...S.accounts.map(ctry),...((AP.
 /* country in the company form and drawer header */
 const _af=accForm;accForm=function(a){const h=_af(a),v=a&&a.country||'India';return h.replace('<div class="field"><label for="fS">Lead source</label>',`<div class="field"><label for="fCo">Country</label><input id="fCo" list="ctyList2" value="${esc(v)}"><datalist id="ctyList2">${COUNTRIES.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist></div><div class="field"><label for="fS">Lead source</label>`)};
 const _raf=readAccForm;readAccForm=function(a){const r=_raf(a);if(r){const f=document.getElementById('fCo');if(f)a.country=f.value.trim()||'India'}return r};
+
+/* ================= Past deals: paste earlier sales ================= */
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
+const p2=n=>String(n).padStart(2,'0');
+const fmtY=d=>{if(!d)return '';const [y,m,dd]=d.split('-'),M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1];return (dd==='01'?'':(+dd)+' ')+M+' '+y};
+function pastDate(t){t=String(t||'').trim().toLowerCase().replace(/(\d)(st|nd|rd|th)\b/g,'$1').replace(/[.,]/g,' ').replace(/\s+/g,' ');let m;
+ if(m=t.match(/^(\d{4})[-/](\d{1,2})(?:[-/](\d{1,2}))?$/))return `${m[1]}-${p2(m[2])}-${p2(m[3]||1)}`;
+ if(m=t.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})$/)){const y=m[3].length===2?'20'+m[3]:m[3];return `${y}-${p2(m[2])}-${p2(m[1])}`}
+ if((m=t.match(/^(\d{1,2}) ([a-z]{3,9}) (\d{4})$/))&&MON[m[2].slice(0,3)])return `${m[3]}-${p2(MON[m[2].slice(0,3)])}-${p2(m[1])}`;
+ if((m=t.match(/^([a-z]{3,9}) (\d{1,2}) (\d{4})$/))&&MON[m[1].slice(0,3)])return `${m[3]}-${p2(MON[m[1].slice(0,3)])}-${p2(m[2])}`;
+ if((m=t.match(/^([a-z]{3,9})[ -](\d{4})$/))&&MON[m[1].slice(0,3)])return `${m[2]}-${p2(MON[m[1].slice(0,3)])}-01`;
+ if(m=t.match(/^(20\d{2}|19\d{2})$/))return `${m[1]}-01-01`;
+ return ''}
+function pastParse(txt){return String(txt||'').split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+  const parts=(l.includes('\t')?l.split('\t'):l.split(/\s*[,;|]\s*/)).map(x=>x.trim()).filter(Boolean);
+  const r={name:'',deal:'',date:'',website:'',email:'',contact:'',country:''},rest=[];
+  parts.forEach(x=>{const d=pastDate(x);
+   if(!r.email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x))r.email=x.toLowerCase();
+   else if(!r.date&&d)r.date=d;
+   else if(!r.website&&/^(https?:\/\/)?(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(x))r.website=x;
+   else if(!r.country&&typeof COUNTRIES!=='undefined'&&COUNTRIES.some(c=>c.name.toLowerCase()===x.toLowerCase()))r.country=COUNTRIES.find(c=>c.name.toLowerCase()===x.toLowerCase()).name;
+   else rest.push(x)});
+  r.name=rest[0]||'';r.deal=rest[1]||'';r.contact=rest[2]||'';r.notes=rest.slice(3).join(', ');
+  r.products=PRODUCTS.filter(p=>{const k=p.toLowerCase().split(/[ /]/)[0];return (r.deal+' '+r.notes).toLowerCase().includes(k==='celchat'?'celchat':k)||(p==='Voice / IVR'&&/ivr|voice|missed call|obd/i.test(r.deal))||(p==='WhatsApp API'&&/whatsapp|wa\b/i.test(r.deal))});
+  return r}).filter(r=>r.name)}
+const pastDom=r=>String(r.website||'').toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,'')||(r.email&&!/gmail|yahoo|outlook|hotmail|rediff|icloud/.test(r.email.split('@')[1])?r.email.split('@')[1]:'');
+function pastPreview(){const el=document.getElementById('pdPrev');if(!el)return;const L=pastParse(document.getElementById('pdIn').value);
+ el.innerHTML=L.length?`<table><thead><tr><th>Company</th><th>What they bought</th><th>Date</th><th>Contact</th></tr></thead><tbody>${L.slice(0,50).map(r=>`<tr><td><b style="font-weight:600">${esc(r.name)}</b>${r.country?` <span class="tag">${esc(r.country)}</span>`:''}</td><td>${esc(r.deal||'Not given')}</td><td>${r.date?fmtY(r.date):'<span style="color:var(--warn)">No date</span>'}</td><td>${esc(r.contact||r.email||'')}</td></tr>`).join('')}</tbody></table>${L.length>50?`<p class="hint">and ${L.length-50} more</p>`:''}`:'<p class="hint" style="margin:0">Your deals will show here as you type.</p>';
+ const b=document.querySelector('[data-act=pastSave]');if(b)b.textContent=L.length?`Add ${L.length} deal${L.length===1?'':'s'}`:'Add deals'}
+Object.assign(A,{
+ pastOpen:()=>{openModal(`<div class="mh"><div style="flex:1"><h3>Add past deals</h3><p>Paste your earlier sales, one per line: <b>Company, what they bought, date</b>. You can also add a website, contact name, email or country anywhere on the line. Pasting rows from Excel works too.</p></div>${xBtn()}</div>
+  <div class="form"><div class="field full"><label for="pdIn">Your past deals</label><textarea id="pdIn" rows="6" placeholder="S-Pure, WhatsApp API + SMS, Mar 2025, shrihitech.com&#10;Luminous Power, RCS campaign, 14/08/2025, Rahul Mehta, rahul@luminousindia.com&#10;Fifth Avenue, Voice / IVR, 2024" oninput="pastPreview()"></textarea></div>
+  <div class="field"><label for="pdSt">These deals were</label><select id="pdSt"><option value="won">Won (closed sales)</option><option value="lost">Lost</option></select></div>
+  <div class="field"><label for="pdStop">Autopilot</label><select id="pdStop"><option value="1">Never cold-email these companies</option><option value="0">Treat them like any company</option></select></div></div>
+  <div id="pdPrev" class="tablewrap" style="margin-top:12px;max-height:260px;overflow:auto"></div>
+  <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="pastSave">Add deals</button></div>`,true);pastPreview();setTimeout(()=>{const t=document.getElementById('pdIn');if(t)t.focus()},50)},
+ pastSave:async()=>{const L=pastParse(document.getElementById('pdIn').value);if(!L.length){toast('Paste at least one deal','x');return}
+  const st=document.getElementById('pdSt').value,stop=document.getElementById('pdStop').value==='1';let added=0,upd=0;const stopV=[];
+  L.forEach(r=>{const dom=pastDom(r),date=r.date||day(0);let a=S.accounts.find(x=>(dom&&x.domain===dom)||norm(x.name)===norm(r.name));
+   const sale={deal:r.deal||'Celetel services',date,products:r.products,notes:r.notes||''};
+   if(!a){a={id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:r.name,industry:'Other',city:r.country||'',country:r.country||'India',source:'Direct',deal:sale.deal,value:0,stage:st,step:5,closes:date,owner:'AS',fit:st==='won'?90:50,products:r.products,
+     contact:{name:r.contact,first:(r.contact||'').split(' ')[0],role:r.contact||r.email?'Contact':'Contact not added yet',email:r.email},star:false,notes:[],deck:'',lastMail:null,lastTouch:date,brief:'',why:'',idea:'',addedAt:date,domain:dom,website:r.website?(/^https?:/.test(r.website)?r.website:'https://'+r.website):''};
+    S.accounts.push(a);added++}
+   else{upd++;if(a.stage!=='won'||st==='won')a.stage=st;if(!a.products||!a.products.length)a.products=r.products;if(!a.domain&&dom)a.domain=dom;if(r.country&&!a.country)a.country=r.country;if(r.email&&!a.contact.email)Object.assign(a.contact,{email:r.email,name:a.contact.name||r.contact,first:a.contact.first||(r.contact||'').split(' ')[0]})}
+   a.past=(a.past||[]).filter(x=>!(x.deal===sale.deal&&x.date===sale.date)).concat(sale).sort((x,y)=>y.date.localeCompare(x.date));
+   if(st==='won'){a.wonAt=a.wonAt&&a.wonAt>date?a.wonAt:date;a.closes=a.wonAt}else a.lostReason=a.lostReason||'Past deal';
+   a.notes=a.notes||[];a.notes.unshift({t:`Past deal (${st}): ${sale.deal}${sale.notes?' · '+sale.notes:''}`,at:date,by:'AS'});
+   if(stop){if(dom)stopV.push(dom);else if(r.email)stopV.push(r.email)}});
+  save();closeAll();UI.pipeView='board';render(true);toast(`${added} added${upd?`, ${upd} updated`:''}`,'check');
+  if(stop&&stopV.length&&apOn()){let ok=0;for(const v of [...new Set(stopV)]){try{const j=await apFetch('/api/autopilot',{method:'POST',body:JSON.stringify({op:'stop',value:v})});AP.config=j.config;ok++}catch(e){}}if(ok)toast(`Autopilot won't cold-email these ${ok} compan${ok===1?'y':'ies'}`,'check')}},
+ pastDel:b=>{const a=acc(b.dataset.id);if(!a)return;a.past=(a.past||[]).filter((x,i)=>i!==+b.dataset.i);save();render(true);toast('Removed')}
+});
+function pastCard(){let W=S.accounts.filter(a=>a.stage==='won'||(a.past&&a.past.length));if(UI.ctry)W=W.filter(a=>ctry(a)===UI.ctry);
+ const rows=[];W.forEach(a=>{const P=a.past&&a.past.length?a.past:[{deal:a.deal,date:a.wonAt||a.closes,products:a.products}];P.forEach((p,i)=>rows.push({a,p,i,real:!!(a.past&&a.past.length)}))});
+ rows.sort((x,y)=>(y.p.date||'').localeCompare(x.p.date||''));
+ const yr=new Date().getFullYear()+'',thisYr=rows.filter(r=>(r.p.date||'').startsWith(yr)).length;
+ return `<div class="row" style="margin-top:18px">${card('Sales history',`${rows.length?`<p class="sub" style="margin:-4px 0 12px">${rows.length} deal${rows.length===1?'':'s'} won or recorded · ${thisYr} this year · ${new Set(rows.map(r=>r.a.id)).size} client${new Set(rows.map(r=>r.a.id)).size===1?'':'s'}</p><div class="tablewrap"><table><thead><tr><th>Company</th><th>What they bought</th><th>Date</th><th>Products</th><th>Country</th><th></th></tr></thead><tbody>${rows.map(({a,p,i,real})=>`<tr class="click" data-act="open" data-id="${a.id}" tabindex="0"><td><b style="font-weight:600">${esc(a.name)}</b></td><td>${esc(p.deal||'')}</td><td>${p.date?fmtY(p.date):''}</td><td>${(p.products||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join(' ')}</td><td>${esc(ctry(a))}</td><td>${real?`<button class="ibtn sm" data-act="pastDel" data-id="${a.id}" data-i="${i}" aria-label="Remove this deal" title="Remove this deal">${ic('x')}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty" style="padding:22px;text-align:center"><p style="margin:0 0 12px">No past sales yet. Paste the deals you closed before CelSync.</p><button class="btn pri" data-act="pastOpen">${ic('plus')}Add past deals</button></div>`}`,{flex:'1 1 100%',right:rows.length?`<button class="btn sm" data-act="pastOpen">${ic('plus')}Add past deals</button>`:''})}</div>`}
+const _vpp=V.pipeline;V.pipeline=Object.assign(()=>{let h=_vpp();h=h.replace('<button class="btn pri" data-act="newProspect" data-stage="contacted">',`<button class="btn" data-act="pastOpen">${ic('clock')}Past deals</button><button class="btn pri" data-act="newProspect" data-stage="contacted">`);return h+pastCard()},{after:_vpp.after});
 
 /* ================= render ================= */
 function current(){const v=location.hash.slice(1);return V[v]?v:'overview'}
