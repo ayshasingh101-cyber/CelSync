@@ -1933,6 +1933,7 @@ async function apLoad(manual){if(!apOn()||AP.loading)return;AP.loading=true;if(m
  const f=document.activeElement;if(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)&&f.value)save();else render(true)}
 function apNotify(){const ch=apChats();const last=S.apSeenChat||'';const fresh=ch.filter(c=>c.at>last);if(fresh.length&&last)toast(`New deck message from ${fresh[0].company}`,'reply');if(!last)S.apSeenChat=ch[0]?ch[0].at:new Date().toISOString()}
 setInterval(()=>{if(apOn()&&!document.hidden)apLoad()},180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&apOn()&&Date.now()-AP.at>60000)apLoad()});
+(function(){try{const q=new URLSearchParams(location.search),c=q.get('connect');if(c&&/^[A-Za-z0-9-]{6,64}$/.test(c)){S.ai=S.ai||{};S.ai.code=c;save();history.replaceState(null,'',location.pathname+'#autopilot');setTimeout(()=>toast('Autopilot connected','check'),900)}}catch(e){}})();
 setTimeout(()=>{if(apOn())apLoad()},400);
 async function apPost(body,msg){try{const j=await apFetch('/api/autopilot',{method:'POST',body:JSON.stringify(body)});AP.config=j.config;if(msg)toast(msg,'check');render(true);return true}catch(e){toast(e.message,'x');return false}}
 
