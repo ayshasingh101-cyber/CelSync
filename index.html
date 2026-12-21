@@ -2071,7 +2071,7 @@ function apCountries(){const c=AP.config||{};return (c.countries&&c.countries.le
 function countryCard(){const L=apCountries(),c=AP.config||{},pr=c.runNow&&!((AP.data&&AP.data.runs)||[]).some(r=>r.request===c.runNow.id)?c.runNow:null;
  return card('Countries',`<p class="sub" style="margin:-4px 0 12px">Autopilot finds companies only in these countries. Click a country to find leads there now.</p>
  <div class="ctys">${L.map(x=>`<div class="cty"><b>${esc(x.name)}</b><span>${x.mode==='draft'?'Emails as Gmail drafts':'Sends automatically'} · ${esc(x.lang||'English')}</span><div class="acts"><button class="btn sm pri" data-act="ctyRun" data-k="${x.code}">${ic('search')}Find leads now</button><button class="btn sm" data-act="ctyEdit" data-k="${x.code}">${ic('edit')}</button>${L.length>1?`<button class="ibtn sm" data-act="ctyDel" data-k="${x.code}" aria-label="Remove ${esc(x.name)}">${ic('x')}</button>`:''}</div></div>`).join('')}</div>
- ${pr?`<div class="banner" style="margin:12px 0 0">${ic('clock')}<span><b>Finding ${pr.count} compan${pr.count===1?'y':'ies'} in ${esc(pr.countries.map(k=>CNAME[k]||k).join(', '))}</b> · starts within the hour on weekdays (11 am–7 pm India time), otherwise in the next morning run.</span><button class="btn sm" data-act="ctyCancel">Cancel</button></div>`:''}
+ ${pr?`<div class="banner" style="margin:12px 0 0">${ic('clock')}<span><b>Finding ${pr.count} compan${pr.count===1?'y':'ies'} in ${esc(pr.countries.map(k=>CNAME[k]||k).join(', '))}</b> · starts in Autopilot's next weekday run (about 10 am India time).</span><button class="btn sm" data-act="ctyCancel">Cancel</button></div>`:''}
  <h5 class="cap" style="margin:18px 0 8px">Add a country</h5><div class="qk">${QUICK.filter(k=>!L.some(x=>x.code===k)).map(k=>`<button class="chip" data-act="ctyPick" data-k="${k}">${esc(CNAME[k])}</button>`).join('')}</div>
  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="ctyIn" list="ctyList" placeholder="Search any country" style="flex:1;min-width:180px;height:40px;border-radius:99px;padding:0 14px;border:1px solid var(--edge);background:var(--surface)"><datalist id="ctyList">${COUNTRIES.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist><button class="btn" data-act="ctyPickIn">${ic('plus')}Add</button></div>`,{flex:'1 1 100%'})}
 function ctyModal(code,run){const ex=apCountries().find(x=>x.code===code),nm=CNAME[code]||code,draft=!!(ex&&ex.mode==='draft');
@@ -2090,7 +2090,7 @@ Object.assign(A,{
  ctySave:async b=>{const code=b.dataset.k,run=!!b.dataset.run,L=apCountries().slice();const x={code,name:CNAME[code]||code,mode:document.getElementById('cyM').value,lang:document.getElementById('cyL').value,industries:document.getElementById('cyI').value.trim()};
   const i=L.findIndex(y=>y.code===code);if(i>=0)L[i]=x;else L.push(x);const n=run?+document.getElementById('cyN').value:0;closeAll();
   const ok=await apPost({op:'config',config:{countries:L}});if(!ok)return;
-  if(run)apPost({op:'runNow',countries:[code],count:n},`Finding ${n} companies in ${x.name}. Starts within the hour.`);else toast(`${x.name} saved`,'check')},
+  if(run)apPost({op:'runNow',countries:[code],count:n},`Finding ${n} companies in ${x.name} in the next run.`);else toast(`${x.name} saved`,'check')},
  ctyDel:b=>{const L=apCountries().filter(x=>x.code!==b.dataset.k);apPost({op:'config',config:{countries:L}},`${CNAME[b.dataset.k]||b.dataset.k} removed`)},
  ctyCancel:()=>apPost({op:'runNow',cancel:true},'Cancelled'),
  ctyFilter:b=>{UI.ctry=b.value||'';render(true)}
