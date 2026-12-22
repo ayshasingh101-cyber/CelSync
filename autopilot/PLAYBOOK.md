@@ -156,16 +156,17 @@ Then for each company, in the main session:
 From Aysha, first person, plain text, 90–140 words. Greeting with the contact's first name. One specific
 observation about their business from the research, one concrete idea of what Celetel could do for them
 (WhatsApp/RCS/SMS/voice/CelChat), a line saying the short deck is attached and also at the link, and one easy ask
-(a 20-minute call this week or next). No hype, no exclamation marks, no prices. End with:
+(a 20-minute call this week or next). No hype, no exclamation marks, no prices. End the body with:
 
 ```
-Best,
-Aysha Singh
-Sales, Celetel
-aysha@celetel.com
+If this isn't relevant, just reply "no" and I won't follow up.
+
+Regards,
 ```
 
-and a last line: `If this isn't relevant, just reply "no" and I won't follow up.`
+Do **not** type a name or signature block: send with `includeSignature: true`, so Gmail adds Aysha's own
+signature (Aysha Singh, Executive - Sales | Celetel, Noida | London, aysha@celetel.com) right after "Regards,".
+The same applies to every follow-up.
 
 ## 7. Follow-ups
 
@@ -175,7 +176,7 @@ instead. Otherwise send in the **same thread** (`send_message` with `replyThread
 - **fu1** (day 3): 50–80 words, one new useful idea for them, deck link again.
 - **fu2** (day 7): 40–60 words, a short example of a similar business result (no invented numbers), easy ask.
 - **last** (day 14): 30–50 words, polite close ("I'll stop here"), leave the door open.
-Then `ap.js sent <id> <file>` with the right `kind`. Same signature and opt-out line.
+Then `ap.js sent <id> <file>` with the right `kind`. Same ending: opt-out line, then "Regards," with `includeSignature: true`.
 If `get_thread` cannot find the thread (the intro was sent from Aysha's old personal Gmail before the switch to
 aysha@celetel.com), send the follow-up as a new email to the same contact with subject `Re: <intro subject>`,
 and open with one line that you wrote last week from your other address.

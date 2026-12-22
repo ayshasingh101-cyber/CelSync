@@ -696,17 +696,17 @@ const TCOL={call:'var(--ink)',meeting:'var(--s-meeting)',followup:'var(--accent)
 const TLAB={call:'Calls',meeting:'Meetings',followup:'Follow-ups',task:'Tasks'};
 const DEFAULT_TPLS={
  intro:{name:'Intro + deck',when:'Day 0',sent:40,rate:'18%',subject:'{company} × Celetel: customer messaging on WhatsApp, RCS & SMS',
-  body:"Hi {first},\n\nI'm Aysha from Celetel. We help brands like {company} reach customers on WhatsApp Business API, RCS and SMS from one platform, with delivery reports and AI chat built in.\n\nI've put together a short deck on how this could work for {company}: {deck}\n\nOne idea to start with: {idea}.\n\nWould a 20-minute call this week work?\n\nBest,\nAysha Singh\nSales, Celetel\naysha@celetel.com"},
+  body:"Hi {first},\n\nI'm Aysha from Celetel. We help brands like {company} reach customers on WhatsApp Business API, RCS and SMS from one platform, with delivery reports and AI chat built in.\n\nI've put together a short deck on how this could work for {company}: {deck}\n\nOne idea to start with: {idea}.\n\nWould a 20-minute call this week work?\n\nRegards,\nAysha Singh\nExecutive - Sales | Celetel\nNoida | London\naysha@celetel.com"},
  partner:{name:'Agency partnership',when:'Day 0',sent:12,rate:'42%',subject:'Partnership: Celetel messaging for {company} clients',
-  body:"Hi {first},\n\nAgencies like {company} run campaigns where the last mile is a message: launch alerts, influencer drops, event reminders. Celetel can power that on WhatsApp, RCS and SMS for your brand clients, and you earn on every client you bring.\n\nDeck here: {deck}\n\nFor example: {idea}.\n\nOpen to a quick call this week?\n\nBest,\nAysha Singh\nSales, Celetel\naysha@celetel.com"},
+  body:"Hi {first},\n\nAgencies like {company} run campaigns where the last mile is a message: launch alerts, influencer drops, event reminders. Celetel can power that on WhatsApp, RCS and SMS for your brand clients, and you earn on every client you bring.\n\nDeck here: {deck}\n\nFor example: {idea}.\n\nOpen to a quick call this week?\n\nRegards,\nAysha Singh\nExecutive - Sales | Celetel\nNoida | London\naysha@celetel.com"},
  fu1:{name:'Follow-up 1',when:'Day 3',sent:31,rate:'23%',subject:'Re: {company} × Celetel',
-  body:"Hi {first},\n\nFollowing up on the deck I sent on {lastDate}. One idea that tends to land quickly: {idea}.\n\nHappy to show a 2-minute demo whenever it suits you.\n\nBest,\nAysha"},
+  body:"Hi {first},\n\nFollowing up on the deck I sent on {lastDate}. One idea that tends to land quickly: {idea}.\n\nHappy to show a 2-minute demo whenever it suits you.\n\nRegards,\nAysha Singh\nExecutive - Sales | Celetel\nNoida | London\naysha@celetel.com"},
  fu2:{name:'Follow-up 2',when:'Day 7',sent:18,rate:'11%',subject:'Re: {company} × Celetel',
-  body:"Hi {first},\n\nI know things get busy. If customer messaging isn't a priority for {company} right now, a one-line reply is enough and I'll check back next quarter. If it is, I can send a pricing note for your expected volumes.\n\nBest,\nAysha"},
+  body:"Hi {first},\n\nI know things get busy. If customer messaging isn't a priority for {company} right now, a one-line reply is enough and I'll check back next quarter. If it is, I can send a pricing note for your expected volumes.\n\nRegards,\nAysha Singh\nExecutive - Sales | Celetel\nNoida | London\naysha@celetel.com"},
  breakup:{name:'Closing the loop',when:'Day 14',sent:9,rate:'22%',subject:'Closing the loop on Celetel',
   body:"Hi {first},\n\nI haven't heard back, so I'll close this out for now. If WhatsApp, RCS or SMS comes up for {company} later, I'm one reply away.\n\nThanks,\nAysha"},
  meeting:{name:'After the meeting',when:'After call',sent:6,rate:'67%',subject:'Next steps: {company} × Celetel',
-  body:"Hi {first},\n\nThanks for your time today. Here's a summary and the next steps:\n\n1. \n2. \n3. \n\nI'll send the proposal by {nextDate}.\n\nBest,\nAysha"}
+  body:"Hi {first},\n\nThanks for your time today. Here's a summary and the next steps:\n\n1. \n2. \n3. \n\nI'll send the proposal by {nextDate}.\n\nRegards,\nAysha Singh\nExecutive - Sales | Celetel\nNoida | London\naysha@celetel.com"}
 };
 
 /* ================= example data ================= */
@@ -1013,7 +1013,7 @@ function merge(t,a){
  const first=a.contact.first||'there';
  const map={first,company:short(a),deck:a.deck?`[${a.deck} link]`:'[deck link]',idea:a.idea||'one quick idea for your customer messaging',lastDate:a.lastMail?fmtD(a.lastMail):'last week',nextDate:fmtD(day(3))};
  const f=s=>String(s).replace(/\{(\w+)\}/g,(m,k)=>map[k]??m);
- return {subject:f(t.subject),body:f(t.body).replace('Aysha Singh\nSales, Celetel\naysha@celetel.com',`${S.settings.name}\n${S.settings.role}, Celetel\n${S.settings.email}`)};
+ return {subject:f(t.subject),body:f(t.body).replace(/(Best|Regards),\nAysha Singh\n(Sales, Celetel|Executive - Sales \| Celetel\nNoida \| London)\naysha@celetel\.com/,`Regards,\n${S.settings.name||'Aysha Singh'}\nExecutive - Sales | Celetel\nNoida | London\n${S.settings.email||'aysha@celetel.com'}`)};
 }
 V.outreach=()=>{
  const due=dueList(),inSeq=S.accounts.filter(a=>a.step>=3&&a.step<=5&&a.stage!=='lost'&&a.stage!=='won');

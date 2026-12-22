@@ -158,7 +158,7 @@ module.exports = async (req, res) => {
       const ctx = b.research ? JSON.stringify(b.research).slice(0, 12000) : '';
       const thread = String(b.thread || '').slice(0, 12000);
       const kind = String(b.kind || 'intro').slice(0, 40);
-      const system = `You write short, warm B2B sales emails for Aysha Singh (Sales, Celetel). Plain text, no markdown, no emojis. 90-160 words. One clear ask (usually a 20-30 minute call). Sign off with "Best,\\nAysha Singh\\nSales, Celetel\\naysha@celetel.com".\n\n${CELETEL}\n\n${STYLE}`;
+      const system = `You write short, warm B2B sales emails for Aysha Singh (Sales, Celetel). Plain text, no markdown, no emojis. 90-160 words. One clear ask (usually a 20-30 minute call). Sign off with "Regards,\\nAysha Singh\\nExecutive - Sales | Celetel\\nNoida | London\\naysha@celetel.com".\n\n${CELETEL}\n\n${STYLE}`;
       const user = task === 'reply'
         ? `Write a reply to the latest message in this email thread with ${company || 'the prospect'}.${ctx ? `\nWhat we know about them:\n${ctx}` : ''}\n<thread>\n${thread}\n</thread>${notes ? `\nAysha's instructions: ${notes}` : ''}\nReturn ONLY <json>{"body":"..."}</json>.`
         : `Write the ${kind === 'intro' ? 'first (intro) email' : kind} to ${company}.${b.contact ? ` Recipient: ${String(b.contact).slice(0, 120)}.` : ''}${b.hasDeck ? ' The pitch deck PDF is attached; mention it in one line.' : ''}\nUse one specific fact from the research and one concrete idea for their business.${ctx ? `\nResearch:\n${ctx}` : ''}${notes ? `\nAysha's instructions: ${notes}` : ''}\nReturn ONLY <json>{"subject":"...","body":"..."}</json>.`;
