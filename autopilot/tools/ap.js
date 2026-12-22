@@ -19,6 +19,8 @@
 //   node autopilot/tools/ap.js queue-done <queueId> [id] mark a CelSync queue item as handled
 //   node autopilot/tools/ap.js config <config.json>      save the settings fetched from /api/autopilot for this run
 //   node autopilot/tools/ap.js run-start <slot> [reqId]  begin a run log (reqId: a 'Find leads now' request)
+//   node autopilot/tools/ap.js hold <id> <mail.json>     keep an intro to send later from aysha@celetel.com
+//   node autopilot/tools/ap.js held-list                 intros waiting to be sent
 //   node autopilot/tools/ap.js pending                   prints the 'Find leads now' request still to do, or NONE
 //   node autopilot/tools/ap.js drafted <id> <mail.json>  record an intro saved as a Gmail draft (opt-in countries)
 //   node autopilot/tools/ap.js run-end <summary.json>    finish the run log
@@ -142,7 +144,7 @@ const [cmd, a1, a2, ...rest] = process.argv.slice(2);
       } finally { await b.close(); srv.close(); }
       console.log(`${a2} (${Math.round(fs.statSync(a2).size / 1024)} KB)`); break;
     }
-    case 'sent': {
+    case 'sent': { { const s0 = load(), c0 = s0.companies.find(x => x.id === a1); if (c0 && c0.held) { delete c0.held; save(s0); } }
       const s = load(), c = co(s, a1), m = readJSON(a2), cf = conf(), t = today();
       if (!m.messageId || !m.kind) die('mail needs messageId and kind (intro|fu1|fu2|last|reply)');
       if (s.mail.some(x => x.gid === m.messageId)) { console.log('already recorded'); break; }
@@ -172,6 +174,8 @@ const [cmd, a1, a2, ...rest] = process.argv.slice(2);
     case 'log': { const s = load(), c = co(s, a1); act(s, c.id, [a2, ...rest].join(' '), 'edit'); save(s); console.log('logged'); break; }
     case 'contact': { const s = load(), c = co(s, a1), x = readJSON(a2); if (c.contact.email) c.alt = [c.contact, ...(c.alt || [])].slice(0, 5); c.contact = Object.assign({ name: '', role: '', email: '' }, x); c.updatedAt = nowISO(); act(s, c.id, `Contact set to ${x.name || x.email}`, 'users'); save(s); console.log('contact updated'); break; }
     case 'queue-done': { const s = load(); if (!s.queueDone.includes(a1)) s.queueDone.push(a1); if (a2) { const c = co(s, a2); c.queueId = a1; } save(s); console.log('queue item done'); break; }
+    case 'hold': { const s = load(), c = co(s, a1), m = readJSON(a2); c.held = Object.assign({}, m, { at: nowISO() }); c.updatedAt = nowISO(); act(s, c.id, `Intro ready, waiting to be sent from aysha@celetel.com · “${m.subject || ''}”`, 'mail'); save(s); console.log('intro held'); break; }
+    case 'held-list': { const s = load(); const L = s.companies.filter(c => c.held && !c.firstMail).map(c => ({ id: c.id, name: c.name, to: c.contact.email, deckUrl: c.deckUrl, mail: c.held })); console.log(JSON.stringify(L, null, 1)); break; }
     case 'pending': { const s = load(), c = conf(), r = c.runNow; if (!r || (s.requestsDone || []).includes(r.id)) { console.log('NONE'); process.exit(3); } console.log(JSON.stringify(Object.assign({}, r, { countries: r.countries.map(k => (c.countries || []).find(x => x.code === k) || { code: k }) }), null, 1)); break; }
     case 'drafted': {
       const s = load(), c = co(s, a1), m = readJSON(a2);

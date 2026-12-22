@@ -29,7 +29,15 @@ daily run (`run-start daily <id>`), on top of the daily budget.
    `.ap/autopilot.json` and run `node autopilot/tools/ap.js config .ap/autopilot.json`.
    If the fetch fails, use the defaults (active, 20 a day, all sources) and note it.
 4. If `config.active` is `false`: only do steps 2–4 below (replies, bounces, deck activity), then close.
-5. Load the skills you will use: `anthropic-skills:meta-ads-leads` and the `hunter:*` skills (if available).
+5. **Check the sending account.** Run Gmail `search_threads` with `in:sent` (pageSize 1, metadata view) and read
+   the `authuser=` in the `viewUrl` (or the sender). Intros and follow-ups must go out from **aysha@celetel.com**.
+   - If the connected Gmail is aysha@celetel.com: send as normal, and first send any **held** intros
+     (`ap.js held-list`), counting them in today's budget.
+   - If it is any other account (for example ayshasingh101@gmail.com): **do not send any email**. Still find
+     companies, research and build decks, but for each intro write the email file and run
+     `ap.js hold <id> <mail.json>` instead of sending. Skip follow-ups (they wait). Replies and bounces are
+     still read from this account. Put "Gmail is not aysha@celetel.com: N intros held" in the run errors.
+6. Load the skills you will use: `anthropic-skills:meta-ads-leads` and the `hunter:*` skills (if available).
 
 ## Countries
 
@@ -167,6 +175,9 @@ instead. Otherwise send in the **same thread** (`send_message` with `replyThread
 - **fu2** (day 7): 40–60 words, a short example of a similar business result (no invented numbers), easy ask.
 - **last** (day 14): 30–50 words, polite close ("I'll stop here"), leave the door open.
 Then `ap.js sent <id> <file>` with the right `kind`. Same signature and opt-out line.
+If `get_thread` cannot find the thread (the intro was sent from Aysha's old personal Gmail before the switch to
+aysha@celetel.com), send the follow-up as a new email to the same contact with subject `Re: <intro subject>`,
+and open with one line that you wrote last week from your other address.
 
 ## 8. Finish (always, even after errors)
 
