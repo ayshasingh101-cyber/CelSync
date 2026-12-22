@@ -1962,6 +1962,10 @@ function apMerge(){const st=AP.data;if(!st)return;let added=0;
   AP.seenStage[a.id]=AP.seenStage[a.id]||a.stage;
  });
  const have=new Set(S.mailLog.map(e=>e.gid||e.id));(st.mail||[]).forEach(m=>{if(!have.has(m.gid)&&!have.has(m.id))S.mailLog.push(Object.assign({},m))});
+ {const apIds=new Set((st.companies||[]).map(c=>c.id)),vg=new Set((st.mail||[]).map(m=>m.gid||m.id)),va=new Set((st.activity||[]).map(x=>x.id));
+  S.mailLog=S.mailLog.filter(e=>!(e.auto&&apIds.has(e.acc)&&!vg.has(e.gid||e.id)));
+  S.activity=S.activity.filter(x=>!(x.auto&&apIds.has(x.acc)&&!va.has(x.id)));
+  (st.companies||[]).forEach(c=>{const a=S.accounts.find(x=>x.apId===c.id);if(!a||c.firstMail||S.mailLog.some(e=>e.acc===a.id))return;a.firstMail=null;a.lastMail=null;if(a.stage==='contacted')a.stage=apStage(c.stage);if((a.step||0)>(c.step||0))a.step=c.step||0})}
  const ha=new Set(S.activity.map(x=>x.id));(st.activity||[]).forEach(x=>{if(!ha.has(x.id))S.activity.push(Object.assign({},x))});S.activity.sort((x,y)=>(y.at||y.date||'').localeCompare(x.at||x.date||''));
  S.apTasksDone=S.apTasksDone||{};const ht=new Set(S.tasks.map(t=>t.id));(st.tasks||[]).forEach(t=>{if(!ht.has(t.id)&&!S.apTasksDone[t.id])S.tasks.unshift(Object.assign({},t))});
  return added}
