@@ -594,6 +594,80 @@ button.srow2{width:100%;text-align:left;border-radius:12px;cursor:pointer}button
 .toast{background:rgba(17,20,23,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.18)}
 .banner{background:linear-gradient(140deg,rgba(255,255,255,.50),rgba(26,134,206,.14));border:1px solid rgba(255,255,255,.8);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.pcard,.nav,.rail,.modal,.drawer,.pop{background:rgba(255,255,255,.86)}}
+/* ---------- Studio look (Dec 2026): left sidebar, solid surfaces, accent presets ---------- */
+.side,.tsearch{display:none}
+:root[data-look="studio"]{--display:"Urbanist",ui-sans-serif,system-ui,sans-serif;--r-card:18px;--r-inner:12px}
+:root[data-look="studio"][data-accent="cobalt"]{--acc:#2F8FE0;--acc2:#7CC4F2}
+:root[data-look="studio"][data-accent="leaf"]{--acc:#7AA02A;--acc2:#C3DA0A}
+:root[data-look="studio"][data-accent="copper"]{--acc:#E0703A;--acc2:#F2A97E}
+:root[data-look="studio"][data-theme="sdark"]{color-scheme:dark;--bg:#0E0F11;--bgimg:none;--card:#16171A;--card2:#1C1D21;--ink:#F1F2F3;--muted:#9A9DA4;--faint:#6B6E75;--line:rgba(255,255,255,.07);--line-2:rgba(255,255,255,.12);
+ --surface:#16171A;--surface-2:#1C1D21;--sunken:#121315;--hover:rgba(255,255,255,.05);--inner:#1C1D21;--inner-edge:rgba(255,255,255,.07);--edge:rgba(255,255,255,.07);--glass:#16171A;
+ --accent:var(--acc);--accent-ink:#fff;--accent-soft:color-mix(in srgb,var(--acc) 18%,transparent);--accent-text:var(--acc2);--c1:var(--acc);--c2:var(--acc2);--ring:var(--acc);
+ --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.35);--shadow-lg:0 30px 80px rgba(0,0,0,.55);--scrim:rgba(0,0,0,.55);--ok:#6CC56B;--ok-soft:rgba(108,197,107,.14);--warn:#F08A4B;--warn-soft:rgba(240,138,75,.14)}
+:root[data-look="studio"][data-theme="slight"]{color-scheme:light;--bg:#F3F4F6;--bgimg:none;--card:#FFFFFF;--card2:#F7F8FA;--ink:#121417;--muted:#5E636B;--faint:#8D929A;--line:#E7E9ED;--line-2:#D9DCE2;
+ --surface:#FFFFFF;--surface-2:#FFFFFF;--sunken:#F6F7F9;--hover:#F1F2F5;--inner:#F7F8FA;--inner-edge:#E7E9ED;--edge:#E7E9ED;--glass:#fff;
+ --accent:var(--acc);--accent-ink:#fff;--accent-soft:color-mix(in srgb,var(--acc) 12%,transparent);--accent-text:color-mix(in srgb,var(--acc) 80%,#000);--c1:var(--acc);--c2:var(--acc2);--ring:var(--acc);
+ --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);--shadow-lg:0 30px 80px rgba(16,24,40,.18);--scrim:rgba(16,24,40,.35)}
+:root[data-look="studio"] body{background:var(--bg)}
+:root[data-look="studio"] .bgfx{display:none}
+/* layout */
+@media (min-width:1000px){
+ :root[data-look="studio"] .side{display:flex;flex-direction:column;gap:4px;position:fixed;z-index:30;left:0;top:0;bottom:0;width:236px;padding:18px 14px;background:var(--card);border-right:1px solid var(--line);overflow-y:auto}
+ :root[data-look="studio"] .app{max-width:none;margin-left:236px;padding:16px 28px 72px}
+ :root[data-look="studio"] .top .brand,:root[data-look="studio"] .top .navwrap,:root[data-look="studio"] .rail{display:none}
+ :root[data-look="studio"] .shell{grid-template-columns:minmax(0,1fr)}
+ :root[data-look="studio"] .top{position:sticky;top:0;z-index:20;margin:-16px -28px 22px;padding:12px 28px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+ :root[data-look="studio"] .tsearch{display:flex;align-items:center;gap:10px;flex:0 1 420px;height:40px;padding:0 10px 0 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--card);color:var(--muted);font:inherit;cursor:text;text-align:left}
+ :root[data-look="studio"] .tsearch span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ :root[data-look="studio"] .tsearch kbd{font:600 11px var(--body);padding:3px 6px;border-radius:6px;background:var(--hover);border:1px solid var(--line-2);color:var(--muted)}
+ :root[data-look="studio"] .tsearch:hover{border-color:var(--line-2);color:var(--ink)}
+}
+.sbrand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);padding:4px 6px 16px}
+.sbrand .smark{width:36px;height:36px;border-radius:11px;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 1px var(--line)}
+.sbrand img{width:26px;height:26px;object-fit:contain}
+.sbrand b{display:block;font:700 16px var(--display);letter-spacing:-.01em}.sbrand small{display:block;color:var(--muted);font-size:11.5px}
+.snav{display:flex;flex-direction:column;gap:2px}
+.snav a,.snav button{display:flex;align-items:center;gap:11px;height:38px;padding:0 12px;border-radius:10px;color:var(--muted);text-decoration:none;font:500 13.5px var(--body);width:100%;text-align:left;transition:background .15s,color .15s}
+.snav a:hover,.snav button:hover{background:var(--hover);color:var(--ink)}
+.snav a.on{background:var(--acc);color:#fff;box-shadow:0 6px 18px -8px var(--acc)}
+.snav .ic{width:18px;height:18px;flex:none}
+.snav em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:99px;display:grid;place-items:center;background:var(--acc);color:#fff;padding:0 6px}
+.snav a.on em{background:#fff;color:var(--acc)}
+.ssec{margin:16px 12px 6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.sgrow{flex:1;min-height:16px}
+.sap{margin-top:10px;padding:12px;border-radius:12px;background:var(--sunken);border:1px solid var(--line)}
+.sap a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--ink);font-size:13px}
+.sap a span{font-size:11.5px;font-weight:600;color:var(--acc)}
+.sap small{display:block;color:var(--muted);font-size:11.5px;margin:4px 0 8px}
+.sap i{display:block;height:5px;border-radius:9px;background:var(--line-2);overflow:hidden}.sap s{display:block;height:100%;background:var(--acc);border-radius:9px}
+/* surfaces */
+:root[data-look="studio"][data-theme] .card,:root[data-look="studio"][data-theme] .pcard,:root[data-look="studio"][data-theme] .tablewrap{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:var(--r-card)}
+:root[data-look="studio"][data-theme] .nav,:root[data-look="studio"][data-theme] .rail{background:var(--card);border:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+:root[data-look="studio"][data-theme] .card::before,:root[data-look="studio"][data-theme] .pcard::before,:root[data-look="studio"][data-theme] .rail::before,:root[data-look="studio"][data-theme] .nav::before{display:none}
+:root[data-look="studio"][data-theme] .deal,:root[data-look="studio"][data-theme] .kcard,:root[data-look="studio"][data-theme] .colh,:root[data-look="studio"][data-theme] .mail,:root[data-look="studio"][data-theme] .tpl,:root[data-look="studio"][data-theme] .draft,:root[data-look="studio"][data-theme] .cell,:root[data-look="studio"][data-theme] .stat2,:root[data-look="studio"][data-theme] .note,:root[data-look="studio"][data-theme] .up,:root[data-look="studio"][data-theme] .lb,:root[data-look="studio"][data-theme] .chatlog,:root[data-look="studio"][data-theme] .apflow>div,:root[data-look="studio"][data-theme] .gs,:root[data-look="studio"][data-theme] .msg,:root[data-look="studio"][data-theme] .thr.on,:root[data-look="studio"][data-theme] .cty{background:var(--card2);border:1px solid var(--line);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-look="studio"][data-theme] .col{background:var(--sunken);border:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-look="studio"][data-theme] .ibtn,:root[data-look="studio"][data-theme] .btn:not(.pri):not(.acc),:root[data-look="studio"][data-theme] .chip:not(.on),:root[data-look="studio"][data-theme] .search,:root[data-look="studio"][data-theme] .seg,:root[data-look="studio"][data-theme] .field input,:root[data-look="studio"][data-theme] .field select,:root[data-look="studio"][data-theme] .field textarea{background:var(--card2);border:1px solid var(--line-2);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--ink)}
+:root[data-look="studio"][data-theme] .kpi .ring{background:var(--accent-soft);border:0;border-radius:12px;color:var(--acc)}
+:root[data-look="studio"][data-theme] .btn,:root[data-look="studio"][data-theme] .chip{border-radius:10px}
+:root[data-look="studio"][data-theme] .btn.pri{background:var(--acc);color:#fff;border:0;box-shadow:0 8px 20px -10px var(--acc)}
+:root[data-look="studio"][data-theme] .btn.pri:hover{filter:brightness(1.08)}
+:root[data-look="studio"][data-theme] .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+:root[data-look="studio"][data-theme] .nav a.on{background:var(--acc);color:#fff;box-shadow:none}
+:root[data-look="studio"][data-theme] .modal,:root[data-look="studio"][data-theme] .drawer,:root[data-look="studio"][data-theme] .pop{background:var(--card);border:1px solid var(--line-2);box-shadow:var(--shadow-lg);backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-look="studio"][data-theme] .scrim{background:var(--scrim);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+:root[data-look="studio"][data-theme] .banner{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+:root[data-look="studio"][data-theme] .toast{background:var(--card2);color:var(--ink);border:1px solid var(--line-2)}
+:root[data-look="studio"][data-theme] .me{background:var(--acc);color:#fff}
+/* type */
+:root[data-look="studio"] .phead h1{font-family:var(--display);font-weight:700;font-size:clamp(26px,2.6vw,34px);letter-spacing:-.02em;line-height:1.1}
+
+:root[data-look="studio"] .phead h1 .eyeb{display:block;font:500 12.5px var(--body);letter-spacing:0;color:var(--muted);margin-bottom:6px}
+:root[data-look="studio"] .ch h3{font:600 15px var(--display);letter-spacing:-.01em}
+:root[data-look="studio"] .kpi b{font-weight:700}
+/* theme menu */
+.lookpop{padding:6px;min-width:240px}.lookpop .lh{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:8px 6px 6px}
+.seg2{display:flex;gap:4px;padding:3px;border-radius:10px;background:var(--hover)}.seg2 button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:32px;border-radius:8px;font:500 13px var(--body);color:var(--muted)}.seg2 button.on{background:var(--surface-2);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}.seg2 .ic{width:15px;height:15px}
+.sw{display:flex;gap:6px}.sw button{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;border-radius:10px;font-size:12px;color:var(--muted);border:1px solid transparent}.sw button i{width:22px;height:22px;border-radius:50%;background:var(--sw)}.sw button.on{border-color:var(--sw);color:var(--ink)}
 </style>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -2166,6 +2240,40 @@ function pastCard(){let W=S.accounts.filter(a=>a.stage==='won'||(a.past&&a.past.
  return `<div class="row" style="margin-top:18px">${card('Sales history',`${rows.length?`<p class="sub" style="margin:-4px 0 12px">${rows.length} deal${rows.length===1?'':'s'} won or recorded · ${thisYr} this year · ${new Set(rows.map(r=>r.a.id)).size} client${new Set(rows.map(r=>r.a.id)).size===1?'':'s'}</p><div class="tablewrap"><table><thead><tr><th>Company</th><th>What they bought</th><th>Date</th><th>Products</th><th>Country</th><th></th></tr></thead><tbody>${rows.map(({a,p,i,real})=>`<tr class="click" data-act="open" data-id="${a.id}" tabindex="0"><td><b style="font-weight:600">${esc(a.name)}</b></td><td>${esc(p.deal||'')}</td><td>${p.date?fmtY(p.date):''}</td><td>${(p.products||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join(' ')}</td><td>${esc(ctry(a))}</td><td>${real?`<button class="ibtn sm" data-act="pastDel" data-id="${a.id}" data-i="${i}" aria-label="Remove this deal" title="Remove this deal">${ic('x')}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty" style="padding:22px;text-align:center"><p style="margin:0 0 12px">No past sales yet. Paste the deals you closed before CelSync.</p><button class="btn pri" data-act="pastOpen">${ic('plus')}Add past deals</button></div>`}`,{flex:'1 1 100%',right:rows.length?`<button class="btn sm" data-act="pastOpen">${ic('plus')}Add past deals</button>`:''})}</div>`}
 const _vpp=V.pipeline;V.pipeline=Object.assign(()=>{let h=_vpp();h=h.replace('<button class="btn pri" data-act="newProspect" data-stage="contacted">',`<button class="btn" data-act="pastOpen">${ic('clock')}Past deals</button><button class="btn pri" data-act="newProspect" data-stage="contacted">`);return h+pastCard()},{after:_vpp.after});
 
+/* ================= Studio look: left sidebar, solid dark/light themes with accent presets ================= */
+const LOOKS={studio:'Studio',glass:'Glass'},ACCENTS={cobalt:['Cobalt','#2F8FE0'],leaf:['Leaf','#7AA02A'],copper:['Copper','#E0703A']};
+const NAVIC={overview:'pie',autopilot:'spark',prospects:'users',research:'note',decks:'file',pipeline:'move',outreach:'send',inbox:'inbox',schedule:'cal',workspace:'gear'};
+function lookGet(){let o={look:'studio',mode:'dark',accent:'cobalt'};try{Object.assign(o,JSON.parse(localStorage.getItem('celsync-look-v1')||'{}'))}catch(e){}return o}
+function lookSet(o){try{localStorage.setItem('celsync-look-v1',JSON.stringify(o))}catch(e){}applyLook()}
+function applyLook(){const o=lookGet(),r=document.documentElement;r.dataset.look=o.look;r.dataset.accent=o.accent;
+ r.dataset.theme=o.look==='studio'?(o.mode==='dark'?'sdark':'slight'):(o.mode==='dark'?'dark':'light');
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=o.look==='studio'&&o.mode==='dark'?'#0E0F11':'#E4EEF5'}
+(function buildSide(){if(document.getElementById('side'))return;const app=document.querySelector('.app'),s=document.createElement('aside');s.className='side';s.id='side';s.setAttribute('aria-label','Main menu');
+ s.innerHTML=`<a class="sbrand" href="#overview" aria-label="CelSync by Celetel, go to Dashboard"><span class="smark"><img src="/vendor/celetel-logo.png" alt=""></span><span><b>CelSync</b><small>by Celetel</small></span></a>
+ <nav class="snav" id="snav" aria-label="Pages"></nav>
+ <div class="ssec">Quick actions</div><div class="snav" id="sacts"></div>
+ <div class="sgrow"></div><div class="snav"><button data-act="settingsGo">${ic('gear')}<span>Settings</span></button><button data-act="lookMenu">${ic('sun')}<span>Theme</span></button></div>
+ <div class="sap" id="sap"></div>`;
+ app.prepend(s);
+ document.getElementById('sacts').innerHTML=[['search','Search','search'],['plus','Create','create'],['cal','Calendar','calendarGo'],['mobile','Log a call','call'],['send','New email','email']].map(r=>`<button data-act="${r[2]}">${ic(r[0])}<span>${r[1]}</span></button>`).join('');
+ const t=document.querySelector('.top .tools');if(t&&!document.getElementById('tSearch')){const b=document.createElement('button');b.className='tsearch';b.id='tSearch';b.dataset.act='search';b.innerHTML=`${ic('search')}<span>Search deals, leads, companies…</span><kbd>⌘K</kbd>`;t.parentNode.insertBefore(b,t)}
+ const rb=document.querySelector('#rail [data-act=theme]');if(rb)rb.dataset.act='lookMenu';
+})();
+const _chrome=chrome;chrome=function(v){_chrome(v);
+ const sn=document.getElementById('snav');if(sn)sn.innerHTML=NAV.map(([id,l])=>`<a href="#${id}" class="${v===id?'on':''}" ${v===id?'aria-current="page"':''}>${ic(NAVIC[id]||'arrow')}<span>${l}</span>${id==='inbox'&&typeof replies==='function'&&replies().length>S.seenReplies?`<em>${replies().length-S.seenReplies}</em>`:''}</a>`).join('');
+ const sp=document.getElementById('sap');if(sp){const on=typeof apOn==='function'&&apOn(),c=(typeof AP!=='undefined'&&AP.config)||{},st=(typeof AP!=='undefined'&&AP.data)||{},td=new Date().toISOString().slice(0,10),sent=(st.mail||[]).filter(m=>m.kind==='intro'&&String(m.date||'').slice(0,10)===td).length,d=c.daily||20;
+  sp.innerHTML=on?`<a href="#autopilot"><b>Autopilot</b><span>${c.active===false?'Paused':'On'}</span></a><small>${sent} of ${d} intros today</small><i><s style="width:${Math.min(100,Math.round(sent/d*100))}%"></s></i>`:`<a href="#autopilot"><b>Autopilot</b><span>Off</span></a><small>Connect to find and email leads daily</small>`}
+};
+Object.assign(A,{
+ lookMenu:b=>{const o=lookGet();popover(b,`<div class="lookpop"><div class="lh">Style</div><div class="seg2">${Object.entries(LOOKS).map(([k,l])=>`<button class="${o.look===k?'on':''}" data-act="lookPick" data-k="look" data-v="${k}">${l}</button>`).join('')}</div>
+  <div class="lh">Mode</div><div class="seg2"><button class="${o.mode==='dark'?'on':''}" data-act="lookPick" data-k="mode" data-v="dark">${ic('moon')}Dark</button><button class="${o.mode==='light'?'on':''}" data-act="lookPick" data-k="mode" data-v="light">${ic('sun')}Light</button></div>
+  ${o.look==='studio'?`<div class="lh">Accent</div><div class="sw">${Object.entries(ACCENTS).map(([k,[l,c]])=>`<button class="${o.accent===k?'on':''}" data-act="lookPick" data-k="accent" data-v="${k}" style="--sw:${c}" aria-label="${l}"><i></i>${l}</button>`).join('')}</div>`:''}</div>`)},
+ lookPick:b=>{const o=lookGet();o[b.dataset.k]=b.dataset.v;lookSet(o);closeAll();render(true);const L=lookGet();toast(`${LOOKS[L.look]} · ${L.mode==='dark'?'Dark':'Light'}${L.look==='studio'?' · '+ACCENTS[L.accent][0]:''}`,'sun')},
+ theme:()=>{const o=lookGet();o.mode=o.mode==='dark'?'light':'dark';lookSet(o);render(true)}
+});
+/* greeting on the dashboard in Studio */
+const _vov=V.overview;V.overview=Object.assign(()=>{const h=_vov();if(document.documentElement.dataset.look!=='studio')return h;const first=((S.settings&&S.settings.name)||'Aysha Singh').split(' ')[0];const dt=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});return h.replace(/<h1>Dashboard<\/h1>/,`<h1><small class="eyeb">Overview · ${dt}</small>Hello, ${esc(first)}</h1>`)},{after:_vov.after});
+
 /* ================= render ================= */
 function current(){const v=location.hash.slice(1);return V[v]?v:'overview'}
 function render(keep){
@@ -2176,8 +2284,7 @@ function render(keep){
 }
 function rerenderKeep(id){const el=document.getElementById(id),pos=el.selectionStart;render(true);const n=document.getElementById(id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
 window.addEventListener('hashchange',()=>{closeAll();render();scrollTo({top:0})});
-let th='light';try{th=localStorage.getItem('celetel-theme-v2')||'light'}catch(e){}
-document.documentElement.dataset.theme=th;
+applyLook();
 render();
 </script>
 
