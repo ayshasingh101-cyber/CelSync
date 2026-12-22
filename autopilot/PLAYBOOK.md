@@ -145,7 +145,8 @@ Then for each company, in the main session:
 1. `ap.js research <id> .ap/work/<id>/research.json` and `ap.js deck <id> .ap/work/<id>/deck.json` (prints the
    deck link). If validation fails, fix the JSON yourself (or ask the sub-agent once more), then retry.
 2. `ap.js pdf <id> .ap/work/<id>/deck.pdf`.
-3. Send the intro with the Gmail connector `send_message`: `to` the verified contact, the subject and body from
+3. Send the intro with the Gmail connector `send_message`: `to` the verified contact, `cc` every address in
+   `config.cc` (Aysha's colleagues, e.g. lalit@celetel.com; this applies to every intro and follow-up you send), the subject and body from
    `email.json`, the deck PDF attached (file reference `sha256:<hash>:<absolute path>`, filename
    `Celetel x <Company>.pdf`, mimeType `application/pdf`). Put the deck link on its own line in the body.
 4. Record it: write `{"messageId","threadId","kind":"intro","subject","to"}` to a file and run `ap.js sent <id> <file>`.
@@ -170,7 +171,7 @@ and a last line: `If this isn't relevant, just reply "no" and I won't follow up.
 
 `node autopilot/tools/ap.js due` lists companies due today with `kind` fu1, fu2 or last. For each: first check
 Gmail for any reply in its thread (`get_thread` with `threadId`); if there is one, handle it as in step 2
-instead. Otherwise send in the **same thread** (`send_message` with `replyThreadId`), no attachment:
+instead. Otherwise send in the **same thread** (`send_message` with `replyThreadId`, `cc` = `config.cc`), no attachment:
 - **fu1** (day 3): 50–80 words, one new useful idea for them, deck link again.
 - **fu2** (day 7): 40–60 words, a short example of a similar business result (no invented numbers), easy ask.
 - **last** (day 14): 30–50 words, polite close ("I'll stop here"), leave the door open.

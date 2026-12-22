@@ -29,6 +29,7 @@ module.exports = async (req, res) => {
       if (n.sources) ['list', 'meta', 'hunter'].forEach(k => { if (typeof n.sources[k] === 'boolean') c.sources[k] = n.sources[k]; });
       if (n.icp) ['industries', 'cities', 'roles'].forEach(k => { if (Array.isArray(n.icp[k])) c.icp[k] = n.icp[k].map(x => clean(x, 60)).filter(Boolean).slice(0, 30); });
       if (n.icp && n.icp.size != null) c.icp.size = clean(n.icp.size, 60);
+      if (Array.isArray(n.cc)) c.cc = n.cc.map(x => clean(x, 120).toLowerCase()).filter(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)).slice(0, 5);
       if (Array.isArray(n.countries)) {
         const seen = new Set();
         const L2 = n.countries.map(x => ({ code: clean(x.code, 2).toUpperCase(), name: clean(x.name, 60), mode: x.mode === 'draft' ? 'draft' : 'send', lang: clean(x.lang, 30) || 'English', industries: clean(x.industries, 200) }))

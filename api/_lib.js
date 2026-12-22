@@ -76,6 +76,7 @@ const DEFAULT_CONFIG = {
   followups: { fu1: 3, fu2: 7, last: 14 },
   countries: [{ code: 'IN', name: 'India', mode: 'send', lang: 'English', industries: '' }],
   runNow: null,
+  cc: ['lalit@celetel.com'],
   queue: [], stop: [], overrides: {}, updatedAt: null
 };
 async function getConfig() { const c = await blobJSON('config.json', null); return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_CONFIG)), c || {}); }
