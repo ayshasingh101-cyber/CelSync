@@ -33,7 +33,7 @@ daily run (`run-start daily <id>`), on top of the daily budget.
    the `authuser=` in the `viewUrl` (or the sender). Intros and follow-ups must go out from **aysha@celetel.com**.
    - If the connected Gmail is aysha@celetel.com: send as normal, and first send any **held** intros
      (`ap.js held-list`), counting them in today's budget.
-   - If it is any other account (for example ayshasingh101@gmail.com): **do not send any email**. Still find
+   - If it is any other account (for example ayshasingh101@gmail.com), or no Gmail tool is available: **do not send any email**. Still find
      companies, research and build decks, but for each intro write the email file and run
      `ap.js hold <id> <mail.json>` instead of sending. Skip follow-ups (they wait). Replies and bounces are
      still read from this account. Put "Gmail is not aysha@celetel.com: N intros held" in the run errors.
