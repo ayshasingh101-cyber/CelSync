@@ -136,6 +136,12 @@ company, its website, contact, and these instructions:
 >    deck `DECK_SAMPLE` in `api/_ref.js` (Celetel × Fifth Avenue) slide by slide, with realistic phone demos that
 >    use the company's real products and channels. Exactly 6 fit rows, 2–4 demos with 2 steps and 2 phones each,
 >    3 option cards (middle recommended), 4 ROI items, 4 rollout steps, 3 closing cards, 3 next steps.
+>    **Real pictures on the phones:** open the company's website and store/product pages with WebFetch and ask for
+>    the absolute URLs of its logo, og:image and 4–8 product/property/menu/app images. Use them in the phones:
+>    every phone gets `"logo"`, and at least one message or card per phone gets a real `"image"` (an order
+>    confirmation with the product photo, a property card with the villa photo, the Instagram ad picture in
+>    `msgs[0].card.image`). Only direct image URLs from the company's own site or its store/CDN (Shopify,
+>    Cloudinary, etc.), never stock photos, other brands or photos of private people.
 > 3. `email.json`: `{"subject": "...", "body": "..."}`: the intro email (rules below).
 > Follow the writing rules in `api/ai.js` (`CELETEL` and `STYLE`): simple words, specific facts, never invent
 > numbers, prices or clients; mark guesses "(to confirm)". Validate the JSON parses. Reply only with the list of

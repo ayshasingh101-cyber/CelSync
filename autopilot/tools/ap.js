@@ -130,6 +130,8 @@ const [cmd, a1, a2, ...rest] = process.argv.slice(2);
       d.companyId = c.id;
       fs.writeFileSync(path.join(VAULT, 'decks', c.deckId + '.enc'), enc(d));
       c.deckUrl = `${SITE}/d/${c.deckId}`; c.deckAt = nowISO(); c.step = Math.max(c.step, 2); c.updatedAt = nowISO();
+      { const imgs = []; const walk = o => { if (o && typeof o === 'object') { for (const k of Object.keys(o)) { if ((k === 'image' || k === 'logo') && typeof o[k] === 'string' && /^https:\/\//.test(o[k])) imgs.push(o[k]); else walk(o[k]); } } }; walk(d.cover); walk(d.demos);
+        if (!imgs.length) console.error('Note: this deck has no real pictures on its phones; add "logo" and "image" URLs from the company website (see the playbook).'); else console.error(`Deck has ${imgs.length} real pictures.`); }
       act(s, c.id, 'Pitch deck ready', 'file'); bump(s, 'decks'); save(s); console.log(c.deckUrl); break;
     }
     case 'pdf': {
