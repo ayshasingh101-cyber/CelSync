@@ -111,4 +111,11 @@ function limited(req, bucket, max) {
   return recent.length > max;
 }
 
-module.exports = { send, body, query, authed, requireAuth, vaultRead, vaultHas, safeId, blobJSON, blobPut, blobList, getConfig, DEFAULT_CONFIG, engagement, limited, decrypt };
+// A deck link is /d/<deck id> or the short /d/<company>-<4 chars>; returns the deck id or ''.
+function deckIdFor(x) {
+  x = String(x || '');
+  if (!safeId(x)) return '';
+  if (vaultHas(`decks/${x}.enc`)) return x;
+  try { const idx = vaultRead('links.enc') || {}; return idx[x.toLowerCase()] || ''; } catch (e) { return ''; }
+}
+module.exports = { deckIdFor, send, body, query, authed, requireAuth, vaultRead, vaultHas, safeId, blobJSON, blobPut, blobList, getConfig, DEFAULT_CONFIG, engagement, limited, decrypt };

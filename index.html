@@ -701,6 +701,11 @@ svg.bars .bar:hover rect:last-of-type{filter:brightness(1.2)}
 .tmh{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
 .hrow{display:flex;align-items:center;gap:12px;width:100%;padding:9px 6px;border-radius:10px;text-align:left;color:var(--ink)}.hrow:hover{background:var(--hover)}.hrow>span:not(.av){flex:1;display:flex;flex-direction:column}.hrow .av{flex:none}.hrow b{font-weight:600;font-size:13.5px}.hrow small{color:var(--muted);font-size:12px}.hrow>.ic{width:16px;height:16px;color:var(--muted)}
 .pvnote{position:relative;z-index:40;padding:10px 16px;text-align:center;font-size:13px;background:#FFF4D6;color:#5A4300;border-bottom:1px solid #F0D58A}.pvnote a{color:#1A5FA0;font-weight:600}
+
+.opb{display:inline-flex;align-items:center;gap:4px;margin-left:8px;height:20px;padding:0 7px;border-radius:6px;font:600 11px var(--body);background:color-mix(in srgb,#3FB950 16%,transparent);color:#2E9E43;vertical-align:middle;white-space:nowrap}.opb .ic{width:12px;height:12px}.opb.q{background:var(--hover);color:var(--muted)}
+.vrow{display:grid;grid-template-columns:34px 1fr 120px 70px;align-items:center;gap:12px;width:100%;padding:9px 6px;border-radius:10px;text-align:left;color:var(--ink)}.vrow:hover{background:var(--hover)}.vrow>span:not(.av):not(.vprog){display:flex;flex-direction:column;min-width:0}.vrow b{font-weight:600;font-size:13.5px}.vrow small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vrow em{font-style:normal;font-size:12px;color:var(--muted);text-align:right}
+.vprog{display:block;height:6px;border-radius:9px;background:var(--hover);overflow:hidden}.vprog i{display:block;height:100%;background:var(--acc,var(--accent));border-radius:9px}
+@media(max-width:640px){.vrow{grid-template-columns:34px 1fr 60px}.vrow .vprog{display:none}}
 </style>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -727,6 +732,7 @@ svg.bars .bar:hover rect:last-of-type{filter:brightness(1.2)}
 <script>
 /* ================= icons ================= */
 const P={
+eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
 plus:'<path d="M5 12h14M12 5v14"/>',
 star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
@@ -2360,6 +2366,19 @@ V.overview=Object.assign(()=>{
 
 /* preview notice: copies of the page outside celsync.vercel.app can't load live data */
 (function(){const h=location.hostname;if(/celsync\.vercel\.app$|^(localhost|127\.0\.0\.1)$/.test(h))return;const d=document.createElement('div');d.className='pvnote';d.innerHTML='<b>This is a design preview with no live data.</b> Your real CelSync, with Autopilot, emails and leads, is at <a href="https://celsync.vercel.app/" target="_blank" rel="noopener">celsync.vercel.app</a>';document.body.prepend(d)})();
+/* ================= Deck views: who opened which deck, shown everywhere ================= */
+function engX(a){const e=apEng(a);if(!e||!e.sessions)return null;const scan=e.sessions===1&&(e.maxSlide||1)<=1&&(e.seconds||0)<=25;return Object.assign({},e,{scan})}
+function opensList(){return S.accounts.filter(a=>a.apDeck).map(a=>({a,e:engX(a)})).filter(x=>x.e).sort((x,y)=>(y.e.last||'').localeCompare(x.e.last||''))}
+function opBadge(e){if(!e)return '';return e.scan?`<span class="opb q" title="Opened for a few seconds on the first slide. This can be an email security scan rather than a person.">${ic('eye')}Quick look</span>`:`<span class="opb" title="Opened ${e.sessions} time${e.sessions===1?'':'s'}, reached slide ${e.maxSlide} of ${e.total}">${ic('eye')}Opened · ${e.maxSlide}/${e.total}</span>`}
+function viewsCard(){const L=opensList().slice(0,6);return card(`Who opened your decks <small class="hint2">${opensList().filter(x=>!x.e.scan).length} compan${opensList().filter(x=>!x.e.scan).length===1?'y':'ies'}</small>`,L.length?L.map(({a,e})=>`<button class="vrow" data-act="open" data-id="${a.id}">${av(a.name,34)}<span><b>${esc(a.name)}</b><small>${e.scan?'Quick look on slide 1, may be an email security scan':`Reached slide ${e.maxSlide} of ${e.total} · ${mins(e.seconds)} · ${e.sessions} visit${e.sessions===1?'':'s'}`}${(e.places||[]).length?' · '+esc(e.places[0]):''}</small></span><span class="vprog"><i style="width:${Math.round((e.maxSlide||1)/(e.total||1)*100)}%"></i></span><em>${agoT(e.last)}</em></button>`).join(''):`<p class="empty">No one has opened a deck yet. When a prospect opens their link, you'll see it here with how far they read.</p>`,{flex:'1 1 100%',right:arrowBtn('autopilot','All deck activity')})}
+/* dashboard: add the card under the number tiles */
+const _vovV=V.overview;V.overview=Object.assign(()=>{const h=_vovV();if(document.documentElement.dataset.look!=='studio'||!apOn())return h;const i=h.indexOf('</div>\n <div class="row">',h.indexOf('class="tiles"'));return i<0?h:h.slice(0,i+7)+`<div class="row">${viewsCard()}</div>`+h.slice(i+7)},{after:_vovV.after});
+/* badges on Prospects and Pipeline rows/cards */
+function decorateOpens(){if(!['prospects','pipeline'].includes((location.hash||'').slice(1)))return;document.querySelectorAll('#view [data-act="open"][data-id]').forEach(el=>{if(el.querySelector('.opb'))return;const a=acc(el.dataset.id);const e=a&&engX(a);if(!e)return;const t=el.querySelector('b')||el;t.insertAdjacentHTML('afterend',opBadge(e))})}
+const _rndV=render;render=function(...x){const r=_rndV.apply(this,x);try{decorateOpens()}catch(e){}return r};
+/* tell her when someone opens a deck */
+const _apnV=apNotify;apNotify=function(){_apnV();const L=opensList().filter(x=>!x.e.scan),last=S.apSeenOpen||'';const fresh=L.filter(x=>(x.e.last||'')>last);if(fresh.length&&last){const f=fresh[0];toast(`${f.a.name} opened your deck · slide ${f.e.maxSlide} of ${f.e.total}`,'eye')}if(L[0])S.apSeenOpen=L[0].e.last}
+
 /* ================= render ================= */
 function current(){const v=location.hash.slice(1);return V[v]?v:'overview'}
 function render(keep){

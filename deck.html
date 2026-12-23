@@ -65,8 +65,10 @@ body.printmode{overflow:visible;background:#fff}body.printmode #all{display:bloc
 <script>
 (function(){
 const P=new URLSearchParams(location.search);
-const id=P.get('id')||(location.pathname.match(/\/d\/([A-Za-z0-9_-]{4,64})/)||[])[1]||'';
-const me=P.has('me')||P.has('print'), printMode=P.has('print');
+const PRE=window.__DECK||null;
+let id=(PRE&&PRE.id)||P.get('id')||(location.pathname.match(/\/d\/([A-Za-z0-9_-]{4,64})/)||[])[1]||'';
+const own=(()=>{try{const j=JSON.parse(localStorage.getItem('celetel-crm-demo-v2')||'{}');return !!(j.ai&&j.ai.code)}catch(e){return false}})();
+const me=P.has('me')||P.has('print')||own, printMode=P.has('print');
 const $=s=>document.getElementById(s);
 let slides=[],cur=0,deck=null;
 const sid=(()=>{const k='celsync-v-'+id;try{let v=sessionStorage.getItem(k);if(!v){v=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,16);sessionStorage.setItem(k,v)}return v}catch(e){return 'x'+Math.random().toString(36).slice(2,14)}})();
@@ -94,8 +96,8 @@ $('cf').onsubmit=async e=>{e.preventDefault();const t=$('ct').value.trim();if(!t
  try{const r=await fetch('/api/deckchat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,sid,text:t})});const j=await r.json().catch(()=>({}));w.remove();bub(j.reply||j.error||'Sorry, that didn’t go through. Please try again.','us')}
  catch(x){w.remove();bub('Sorry, that didn’t go through. Please check your connection and try again.','us')}};
 /* load */
-(async()=>{try{if(!id)throw new Error('This deck link is not valid.');const r=await fetch('/api/deck?id='+encodeURIComponent(id));const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'This deck could not be opened.');
- deck=j.data;const st=document.createElement('style');st.textContent=CelDeck.css;document.head.appendChild(st);
+(async()=>{try{if(!id)throw new Error('This deck link is not valid.');let j=PRE;if(!j){const r=await fetch('/api/deck?id='+encodeURIComponent(id));j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'This deck could not be opened.')}
+ if(j.id)id=j.id;deck=j.data;const st=document.createElement('style');st.textContent=CelDeck.css;document.head.appendChild(st);
  const nm=(deck.sender||'').split(',')[0]||'Aysha Singh',em=((deck.sender||'').match(/[^\s·]+@[^\s·]+/)||['aysha@celetel.com'])[0];
  slides=CelDeck.slides(deck,{name:nm,email:em});document.title=`Celetel × ${deck.company}`;$('title').textContent=`Celetel × ${deck.company}`;
  $('dots').innerHTML=slides.map((_,k)=>`<i title="Slide ${k+1}"></i>`).join('');[...$('dots').children].forEach((d,k)=>d.onclick=()=>show(k));

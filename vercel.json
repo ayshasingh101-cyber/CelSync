@@ -20,6 +20,9 @@
     },
     "api/autopilot.js": {
       "maxDuration": 60
+    },
+    "api/d.js": {
+      "includeFiles": "{vault/**,deck.html}"
     }
   },
   "headers": [
@@ -57,7 +60,7 @@
   "rewrites": [
     {
       "source": "/d/:id",
-      "destination": "/deck"
+      "destination": "/api/d?id=:id"
     }
   ],
   "redirects": [

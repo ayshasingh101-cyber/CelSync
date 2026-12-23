@@ -44,6 +44,20 @@ const domOf = s => { s = String(s || '').toLowerCase().trim(); if (s.includes('@
 const PERSONAL = /^(gmail|googlemail|yahoo|ymail|outlook|hotmail|live|icloud|me|rediffmail|proton|protonmail|aol|zoho)\./;
 
 function load() { if (!fs.existsSync(STATE)) die('run `open` first'); return JSON.parse(fs.readFileSync(STATE, 'utf8')); }
+
+// Short, readable deck links: /d/<company>-<4 chars>. The slug -> deck id index is encrypted in vault/links.enc.
+const LINKS = path.join(VAULT, 'links.enc');
+function linksRead() { try { return fs.existsSync(LINKS) ? dec(fs.readFileSync(LINKS, 'utf8')) : {}; } catch (e) { return {}; } }
+function linkFor(c) {
+  const idx = linksRead();
+  let slug = Object.keys(idx).find(k => idx[k] === c.deckId);
+  if (!slug) {
+    const base = String(c.name || 'deck').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 22) || 'deck';
+    do { slug = base + '-' + crypto.randomBytes(4).toString('hex').slice(0, 4); } while (idx[slug]);
+    idx[slug] = c.deckId; fs.writeFileSync(LINKS, enc(idx));
+  }
+  return `${SITE}/d/${slug}`;
+}
 function save(s) { s.updatedAt = nowISO(); fs.writeFileSync(STATE, JSON.stringify(s, null, 1)); }
 function conf() { const d = { followups: { fu1: 3, fu2: 7, last: 14 }, stop: [], overrides: {}, daily: 20 }; return fs.existsSync(CONF) ? Object.assign(d, JSON.parse(fs.readFileSync(CONF, 'utf8'))) : d; }
 const co = (s, id) => s.companies.find(c => c.id === id) || die('no company ' + id);
@@ -129,7 +143,7 @@ const [cmd, a1, a2, ...rest] = process.argv.slice(2);
       d.date = d.date || new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
       d.companyId = c.id;
       fs.writeFileSync(path.join(VAULT, 'decks', c.deckId + '.enc'), enc(d));
-      c.deckUrl = `${SITE}/d/${c.deckId}`; c.deckAt = nowISO(); c.step = Math.max(c.step, 2); c.updatedAt = nowISO();
+      c.deckUrl = linkFor(c); c.deckAt = nowISO(); c.step = Math.max(c.step, 2); c.updatedAt = nowISO();
       { const imgs = []; const walk = o => { if (o && typeof o === 'object') { for (const k of Object.keys(o)) { if ((k === 'image' || k === 'logo') && typeof o[k] === 'string' && /^https:\/\//.test(o[k])) imgs.push(o[k]); else walk(o[k]); } } }; walk(d.cover); walk(d.demos);
         if (!imgs.length) console.error('Note: this deck has no real pictures on its phones; add "logo" and "image" URLs from the company website (see the playbook).'); else console.error(`Deck has ${imgs.length} real pictures.`); }
       act(s, c.id, 'Pitch deck ready', 'file'); bump(s, 'decks'); save(s); console.log(c.deckUrl); break;
@@ -178,6 +192,7 @@ const [cmd, a1, a2, ...rest] = process.argv.slice(2);
     case 'queue-done': { const s = load(); if (!s.queueDone.includes(a1)) s.queueDone.push(a1); if (a2) { const c = co(s, a2); c.queueId = a1; } save(s); console.log('queue item done'); break; }
     case 'hold': { const s = load(), c = co(s, a1), m = readJSON(a2); c.held = Object.assign({}, m, { at: nowISO() }); c.updatedAt = nowISO(); act(s, c.id, `Intro ready, waiting to be sent from aysha@celetel.com · “${m.subject || ''}”`, 'mail'); save(s); console.log('intro held'); break; }
     case 'held-list': { const s = load(); const L = s.companies.filter(c => c.held && !c.firstMail).map(c => ({ id: c.id, name: c.name, to: c.contact.email, deckUrl: c.deckUrl, mail: c.held })); console.log(JSON.stringify(L, null, 1)); break; }
+    case 'links': { const s = load(); let n = 0; s.companies.filter(c => c.deckId).forEach(c => { const u = linkFor(c); if (c.deckUrl !== u) { c.deckUrl = u; n++; } }); save(s); console.log(`${n} deck links shortened`); break; }
     case 'pending': { const s = load(), c = conf(), r = c.runNow; if (!r || (s.requestsDone || []).includes(r.id)) { console.log('NONE'); process.exit(3); } console.log(JSON.stringify(Object.assign({}, r, { countries: r.countries.map(k => (c.countries || []).find(x => x.code === k) || { code: k }) }), null, 1)); break; }
     case 'drafted': {
       const s = load(), c = co(s, a1), m = readJSON(a2);
